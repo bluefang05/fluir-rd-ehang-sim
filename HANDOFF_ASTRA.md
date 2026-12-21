@@ -41,7 +41,13 @@
   - Función `coastX(z)` replicada en JS y GLSL (`oceanMat`).
   - Mar Caribe (turquesa arrecife → azul profundo, espuma animada y destello solar), trama urbana de Santo Domingo, skyline escalonado (podio + torre + corona) con `emissiveMap`, trío estilo Malecón Center, Obelisco Macho, Fortaleza Ozama, Puente Juan Bosch, Faro a Colón, 2 vertipuertos `H`, `140` vehículos con faros/luces traseras y `6` yates blancos con estelas en `V`.
 
-## 3. Próximo objetivo para Astra (Realismo *top view*)
+- **Piloto / asiento (corregido 2026-12-21):**
+  - Postura `Michelle.glb` recalibrada a `position = (-0.33, -1.055, 0.18)`, `Spine = -0.15`, `Spine1 = -0.05`, `Neck = +0.14`, `Head = +0.05`, piernas `UpLeg = +1.52 / Leg = -1.14 / Foot = -0.26` y giro de cabeza acotado a `-0.86 rad` para cero solapamiento con el respaldo curvo, pétalos laterales y reposacabezas.
+- **Terreno zonal Santo Domingo (corregido 2026-12-21):**
+  - Reemplazado el tablero repetitivo por `createSantoDomingoTerrainTexture()` (`2048×2048`) mapeado 1:1 al mundo `TERRAIN_BOUNDS` sobre las huellas OSM (`landRings`), con franja coralina y arenas doradas (Güibia/Montesinos), Damero colonial, Gazcue arbolado, avenidas arteriales, explanadas de Puerto Don Diego / Sans Soucí, Parque del Este con avenidas cruciformes alineadas al Faro a Colón, cruceros en puerto, tejados coloniales en terracota, torres del Malecón/Piantini con podio+corona, pluma estuarina real del Río Ozama y `day.fogDensity = 0.00015`.
+- **Seguridad `dt` y batería:** `dt = clamp((nowMs - lastTime) * 0.001, 0, 0.05)` y `sim.battery` acotado a `[8, 100]` para evitar valores negativos/desbordados en el primer cuadro.
+
+## 3. Próximo objetivo para Astra (Realismo *top view* adicional)
 1. Calibrar o reemplazar la costa procedural `coastX(z)`, la boca del Río Ozama, los espigones de Sans Soucí, la ubicación/orientación exacta del **Faro a Colón** y la densidad/huella de edificios usando referencias *top view* reales (**OpenStreetMap / Sentinel-2 / vista satelital**, `18.47° N, 69.90° W`).
 2. Ajustar la geometría externa visible del **EHang 216S** a sus dimensiones reales:
    - Envergadura punta a punta: **`5.73 m`** *(CAAC: `~5.61–5.63 m`)*
