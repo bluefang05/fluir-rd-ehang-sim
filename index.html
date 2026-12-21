@@ -1,0 +1,3865 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FLUIR RD · VIP Edition — EHang 216S POV Santo Domingo</title>
+  <style>
+    :root {
+      --cyan: #22d3ee;
+      --cyan-glow: rgba(34, 211, 238, 0.38);
+      --gold: #f5c451;
+      --gold-glow: rgba(245, 196, 81, 0.36);
+      --glass-bg: rgba(7, 16, 28, 0.62);
+      --glass-border: rgba(186, 230, 253, 0.24);
+      --text-main: #f8fafc;
+      --text-dim: rgba(224, 242, 254, 0.78);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #061321;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      color: var(--text-main);
+      touch-action: none;
+    }
+
+    canvas#sim-canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      outline: none;
+    }
+
+    /* Overlay minimalista de presentación ejecutiva */
+    .hud-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 16px 20px;
+      gap: 12px;
+      z-index: 10;
+    }
+
+    .brand-badge {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 14px;
+      padding: 10px 15px;
+      max-width: 440px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #f0f9ff;
+    }
+
+    .vip-tag {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: #1f1604;
+      background: linear-gradient(135deg, #fde68a, var(--gold));
+      padding: 2px 7px;
+      border-radius: 999px;
+      box-shadow: 0 0 10px var(--gold-glow);
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+      animation: pulse 1.8s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .controls-hint {
+      margin-top: 5px;
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--text-dim);
+      letter-spacing: 0.01em;
+    }
+
+    .actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      align-items: center;
+      pointer-events: auto;
+    }
+
+    .mood-switcher {
+      display: inline-flex;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+    }
+
+    .mood-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .mood-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .mood-btn.active {
+      background: linear-gradient(135deg, rgba(245, 196, 81, 0.92), rgba(217, 155, 38, 0.92));
+      color: #161004;
+      font-weight: 700;
+      box-shadow: 0 0 14px var(--gold-glow);
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 9px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.12s ease, box-shadow 0.2s ease;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    .pill-btn:hover {
+      background: rgba(16, 36, 58, 0.82);
+      border-color: rgba(34, 211, 238, 0.65);
+      transform: translateY(-1px);
+    }
+
+    .pill-btn.active {
+      background: rgba(8, 110, 140, 0.78);
+      border-color: var(--cyan);
+      box-shadow: 0 0 18px var(--cyan-glow);
+    }
+
+    .pill-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    #btn-gyro {
+      display: none;
+    }
+
+    #loading-banner {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 44%, #10375c 0%, #05111f 74%);
+      z-index: 50;
+      transition: opacity 0.65s ease, visibility 0.65s ease;
+    }
+
+    #loading-banner.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      color: #f0f9ff;
+    }
+
+    .loader-accent {
+      color: var(--gold);
+    }
+
+    .loader-sub {
+      margin-top: 9px;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: rgba(186, 230, 253, 0.8);
+    }
+
+    .loader-bar {
+      margin-top: 20px;
+      width: 240px;
+      height: 3px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .loader-bar > span {
+      display: block;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, #0284c7, #22d3ee, #f5c451);
+      animation: slide 1.1s ease-in-out infinite;
+    }
+
+    @keyframes slide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(260%); }
+    }
+
+    #error-box {
+      display: none;
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(127, 29, 29, 0.94);
+      border: 1px solid rgba(252, 165, 165, 0.5);
+      color: #fee2e2;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12px;
+      z-index: 60;
+      max-width: 90vw;
+    }
+
+    @media (max-width: 820px) {
+      .hud-overlay { padding: 10px 12px; flex-direction: column; align-items: stretch; }
+      .brand-badge { max-width: 100%; padding: 8px 11px; }
+      .actions-bar { justify-content: flex-start; }
+      .controls-hint { font-size: 10px; }
+      .mood-btn { padding: 5px 9px; font-size: 10px; }
+      .pill-btn { padding: 7px 11px; font-size: 11px; }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="sim-canvas"></canvas>
+
+  <div id="loading-banner">
+    <div class="loader-title">FLUIR RD <span class="loader-accent">· VIP</span></div>
+    <div class="loader-sub">Preparando EHang 216S, PBR HDRI, Bloom y corredor costero IDAC…</div>
+    <div class="loader-bar"><span></span></div>
+  </div>
+
+  <div class="hud-overlay">
+    <div class="brand-badge">
+      <div class="brand-row">
+        <span class="pulse-dot"></span>
+        <span>FLUIR RD · EHANG 216S POV</span>
+        <span class="vip-tag">VIP EDITION</span>
+      </div>
+      <div class="controls-hint">
+        Arrastrar / WASD / Flechas: Mirar · R: Centrar · L: Ambiente · Clic en Tablet 3D: Fase de vuelo
+      </div>
+    </div>
+
+    <div class="actions-bar">
+      <div class="mood-switcher" role="group" aria-label="Atmósfera del vuelo">
+        <button class="mood-btn active" type="button" data-mood="day">Sol Caribe</button>
+        <button class="mood-btn" type="button" data-mood="sunset">Atardecer VIP</button>
+        <button class="mood-btn" type="button" data-mood="night">Noche Faro</button>
+      </div>
+
+      <button id="btn-gyro" class="pill-btn" type="button" title="Activar giroscopio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9"></circle>
+          <ellipse cx="12" cy="12" rx="4" ry="9"></ellipse>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+        </svg>
+        <span id="gyro-label">Giroscopio</span>
+      </button>
+
+      <button id="btn-audio" class="pill-btn" type="button" title="Activar sonido eléctrico y bienvenida VIP">
+        <svg id="icon-audio-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+        <svg id="icon-audio-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <span id="audio-label">Activar Sonido</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="error-box"></div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    // =========================================================================
+    // 1. UTILIDADES MATEMÁTICAS, LÍNEA COSTERA Y PRESETS DE ATMÓSFERA VIP
+    // =========================================================================
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const damp = (current, target, lambda, dt) => lerp(current, target, 1 - Math.exp(-lambda * dt));
+    const normalizeAngle = (a) => {
+      while (a > Math.PI) a -= Math.PI * 2;
+      while (a < -Math.PI) a += Math.PI * 2;
+      return a;
+    };
+
+    // Generador pseudoaleatorio determinista para arquitectura/palmeras/tráfico/yates
+    let seed = 2162026;
+    function rand() {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    }
+
+    // Costa de Santo Domingo: x > coastX(z) => Mar Caribe; x < coastX(z) => Tierra / Malecón / Ciudad
+    function coastX(z) {
+      return (
+        18 * Math.sin(z * 0.0014) +
+        12 * Math.cos(z * 0.0029 + 0.6) +
+        26 * Math.sin(z * 0.00055 - 0.8)
+      );
+    }
+
+    function coastSlopeX(z) {
+      const eps = 1.0;
+      return (coastX(z + eps) - coastX(z - eps)) / (2 * eps);
+    }
+
+    const OZAMA_Z = -1140;
+    const OZAMA_HALF_WIDTH = 92;
+
+    const VERTIPORTS = [
+      {
+        id: 'malecon',
+        name: 'VERTIPUERTO MALECÓN',
+        shortName: 'VP Malecón',
+        z: 140,
+        offsetFromCoast: 42,
+        deckY: 6.0,
+        radius: 19,
+        get x() { return coastX(this.z) + this.offsetFromCoast; }
+      },
+      {
+        id: 'caleta',
+        name: 'VERTIPUERTO FARO / LA CALETA',
+        shortName: 'VP La Caleta',
+        z: -1940,
+        offsetFromCoast: 44,
+        deckY: 6.0,
+        radius: 21,
+        get x() { return coastX(this.z) + this.offsetFromCoast; }
+      }
+    ];
+
+    const FARO_POS = {
+      z: -1520,
+      x: coastX(-1520) - 295,
+      baseY: 7.0
+    };
+
+    // Presets cinematográficos: Sol Caribe · Atardecer VIP · Noche Faro
+    const ATMOSPHERES = {
+      day: {
+        label: 'Sol Caribe',
+        sunDir: new THREE.Vector3(0.68, 0.56, -0.47).normalize(),
+        sunColor: new THREE.Color(0xfff5dc),
+        sunIntensity: 2.85,
+        hemiSky: new THREE.Color(0x9ee5ff),
+        hemiGround: new THREE.Color(0x526b54),
+        hemiIntensity: 1.08,
+        fogColor: new THREE.Color(0x9de0f8),
+        fogDensity: 0.00024,
+        skyHorizon: new THREE.Color(0xa6e5fb),
+        skyMid: new THREE.Color(0x36a2e6),
+        skyZenith: new THREE.Color(0x0a53a1),
+        sunDiscBoost: 2.2,
+        starAlpha: 0.0,
+        waterShallow: new THREE.Color(0x14d8cb),
+        waterMid: new THREE.Color(0x0876bf),
+        waterDeep: new THREE.Color(0x042554),
+        waterSky: new THREE.Color(0x88d8fa),
+        exposure: 1.06,
+        bloomStrength: 0.30,
+        buildingEmissive: 0.04,
+        lampEmissive: 0.15,
+        faroBeamOpacity: 0.14,
+        cabinLedLight: 0.55,
+        cabinRoofLight: 0.45,
+        ledStripIntensity: 1.9,
+        padEmissive: 1.25,
+        trafficLightIntensity: 0.25,
+        cloudTint: new THREE.Color(0xffffff),
+        cloudOpacityScale: 1.0
+      },
+      sunset: {
+        label: 'Atardecer VIP',
+        sunDir: new THREE.Vector3(0.86, 0.15, -0.48).normalize(),
+        sunColor: new THREE.Color(0xffaa5c),
+        sunIntensity: 3.1,
+        hemiSky: new THREE.Color(0xfba67a),
+        hemiGround: new THREE.Color(0x3a2b46),
+        hemiIntensity: 0.92,
+        fogColor: new THREE.Color(0xee9a78),
+        fogDensity: 0.00028,
+        skyHorizon: new THREE.Color(0xffb478),
+        skyMid: new THREE.Color(0xd96b7e),
+        skyZenith: new THREE.Color(0x282c64),
+        sunDiscBoost: 3.8,
+        starAlpha: 0.18,
+        waterShallow: new THREE.Color(0x199ca3),
+        waterMid: new THREE.Color(0x154b7e),
+        waterDeep: new THREE.Color(0x091a3d),
+        waterSky: new THREE.Color(0xffaa7a),
+        exposure: 1.00,
+        bloomStrength: 0.28,
+        buildingEmissive: 1.05,
+        lampEmissive: 2.0,
+        faroBeamOpacity: 0.28,
+        cabinLedLight: 0.90,
+        cabinRoofLight: 0.30,
+        ledStripIntensity: 2.0,
+        padEmissive: 1.85,
+        trafficLightIntensity: 1.6,
+        cloudTint: new THREE.Color(0xffcbb0),
+        cloudOpacityScale: 0.92
+      },
+      night: {
+        label: 'Noche Faro',
+        sunDir: new THREE.Vector3(0.42, 0.62, -0.66).normalize(),
+        sunColor: new THREE.Color(0x88b4ff),
+        sunIntensity: 0.68,
+        hemiSky: new THREE.Color(0x1e3866),
+        hemiGround: new THREE.Color(0x0d1522),
+        hemiIntensity: 0.72,
+        fogColor: new THREE.Color(0x0b162d),
+        fogDensity: 0.00031,
+        skyHorizon: new THREE.Color(0x172b52),
+        skyMid: new THREE.Color(0x0d1c3d),
+        skyZenith: new THREE.Color(0x040917),
+        sunDiscBoost: 0.55,
+        starAlpha: 0.95,
+        waterShallow: new THREE.Color(0x0a4d66),
+        waterMid: new THREE.Color(0x062344),
+        waterDeep: new THREE.Color(0x020c22),
+        waterSky: new THREE.Color(0x1b3a66),
+        exposure: 1.08,
+        bloomStrength: 0.34,
+        buildingEmissive: 1.65,
+        lampEmissive: 2.4,
+        faroBeamOpacity: 0.44,
+        cabinLedLight: 0.85,
+        cabinRoofLight: 0.18,
+        ledStripIntensity: 2.4,
+        padEmissive: 2.4,
+        trafficLightIntensity: 2.7,
+        cloudTint: new THREE.Color(0x3a4d78),
+        cloudOpacityScale: 0.42
+      }
+    };
+
+    const moodOrder = ['day', 'sunset', 'night'];
+    let activeMoodKey = 'day';
+    const currentSunDir = ATMOSPHERES.day.sunDir.clone();
+
+    // =========================================================================
+    // 2. RENDERER, EFFECT COMPOSER (UNREAL BLOOM), ESCENA Y PMREM HDRI
+    // =========================================================================
+    const canvas = document.getElementById('sim-canvas');
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = ATMOSPHERES.day.exposure;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    scene.background = ATMOSPHERES.day.fogColor.clone();
+    scene.fog = new THREE.FogExp2(ATMOSPHERES.day.fogColor.getHex(), ATMOSPHERES.day.fogDensity);
+
+    // Grupo principal del dron (1 unidad = 1 metro, frente = -Z, derecha = +X, arriba = +Y)
+    const droneGroup = new THREE.Group();
+    droneGroup.rotation.order = 'YXZ';
+    scene.add(droneGroup);
+
+    // Cámara POV pasajero derecho (posición calibrada para ver tablet, cabina, brazos y costa)
+    const headGroup = new THREE.Group();
+    headGroup.position.set(0.30, 0.43, 0.22);
+    headGroup.rotation.order = 'YXZ';
+    droneGroup.add(headGroup);
+
+    const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.06, 6800);
+    headGroup.add(camera);
+
+    // Post-procesado cinematográfico: umbral 1.18 para contraste nítido en sol/atardecer sin halo lechoso
+    const composer = new EffectComposer(renderer);
+    const renderPass = new RenderPass(scene, camera);
+    composer.addPass(renderPass);
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      ATMOSPHERES.day.bloomStrength,
+      0.46,
+      1.18
+    );
+    composer.addPass(bloomPass);
+    const outputPass = new OutputPass();
+    composer.addPass(outputPass);
+
+    // Generación procedural de 3 mapas de entorno PBR (PMREM) sin archivos externos
+    const pmremGen = new THREE.PMREMGenerator(renderer);
+    pmremGen.compileEquirectangularShader();
+
+    function buildEnvMap(cfg) {
+      const envScene = new THREE.Scene();
+      const envSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(20, 24, 16),
+        new THREE.ShaderMaterial({
+          side: THREE.BackSide,
+          uniforms: {
+            uTop: { value: cfg.skyZenith.clone() },
+            uMid: { value: cfg.skyHorizon.clone() },
+            uBot: { value: cfg.waterMid.clone() },
+            uSunDir: { value: cfg.sunDir.clone() },
+            uSunCol: { value: cfg.sunColor.clone() },
+            uSunPow: { value: cfg.sunDiscBoost }
+          },
+          vertexShader: /* glsl */ `
+            varying vec3 vDir;
+            void main() {
+              vDir = normalize(position);
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+          `,
+          fragmentShader: /* glsl */ `
+            uniform vec3 uTop;
+            uniform vec3 uMid;
+            uniform vec3 uBot;
+            uniform vec3 uSunDir;
+            uniform vec3 uSunCol;
+            uniform float uSunPow;
+            varying vec3 vDir;
+            void main() {
+              vec3 d = normalize(vDir);
+              vec3 col = d.y >= 0.0
+                ? mix(uMid, uTop, pow(d.y, 0.55))
+                : mix(uMid, uBot, clamp(-d.y * 2.2, 0.0, 1.0));
+              float s = max(dot(d, normalize(uSunDir)), 0.0);
+              col += uSunCol * (pow(s, 14.0) * 0.6 + pow(s, 96.0) * uSunPow);
+              gl_FragColor = vec4(col, 1.0);
+            }
+          `
+        })
+      );
+      envScene.add(envSphere);
+      const rt = pmremGen.fromScene(envScene, 0.035);
+      envSphere.geometry.dispose();
+      envSphere.material.dispose();
+      return rt.texture;
+    }
+
+    const envMaps = {
+      day: buildEnvMap(ATMOSPHERES.day),
+      sunset: buildEnvMap(ATMOSPHERES.sunset),
+      night: buildEnvMap(ATMOSPHERES.night)
+    };
+    scene.environment = envMaps.day;
+
+    // Luces principales dinámicas
+    const hemiLight = new THREE.HemisphereLight(
+      ATMOSPHERES.day.hemiSky.getHex(),
+      ATMOSPHERES.day.hemiGround.getHex(),
+      ATMOSPHERES.day.hemiIntensity
+    );
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(ATMOSPHERES.day.sunColor.getHex(), ATMOSPHERES.day.sunIntensity);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.camera.near = 1;
+    sunLight.shadow.camera.far = 260;
+    const shadowHalf = 22;
+    sunLight.shadow.camera.left = -shadowHalf;
+    sunLight.shadow.camera.right = shadowHalf;
+    sunLight.shadow.camera.top = shadowHalf;
+    sunLight.shadow.camera.bottom = -shadowHalf;
+    sunLight.shadow.bias = -0.0005;
+    sunLight.shadow.normalBias = 0.03;
+    scene.add(sunLight);
+    scene.add(sunLight.target);
+
+    const seaBounceLight = new THREE.DirectionalLight(0x5eead4, 0.55);
+    seaBounceLight.position.set(25, -4, 0);
+    droneGroup.add(seaBounceLight);
+
+    const cabinLedLight = new THREE.PointLight(0x22d3ee, ATMOSPHERES.day.cabinLedLight, 2.8, 1.5);
+    cabinLedLight.position.set(0, 0.16, -0.35);
+    droneGroup.add(cabinLedLight);
+
+    const cabinRoofLight = new THREE.PointLight(0xdbeafe, ATMOSPHERES.day.cabinRoofLight, 2.2, 1.5);
+    cabinRoofLight.position.set(0, 0.85, 0.05);
+    droneGroup.add(cabinRoofLight);
+
+    // Luz cálida suave de cortesía (sin quemar ni provocar bloom en el cuero blanco acolchado)
+    const pilotCourtesyLight = new THREE.PointLight(0xffdfbf, 0.35, 1.4, 2.0);
+    pilotCourtesyLight.position.set(-0.08, 0.34, -0.02);
+    droneGroup.add(pilotCourtesyLight);
+
+    // =========================================================================
+    // 3. TEXTURAS PROCEDURALES PBR (CARBONO, CUERO ACOLCHADO, TRAMA URBANA, FACHADAS)
+    // =========================================================================
+    function createCarbonTexture() {
+      const c = document.createElement('canvas');
+      c.width = 128;
+      c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#18202c';
+      ctx.fillRect(0, 0, 128, 128);
+      for (let y = 0; y < 128; y += 8) {
+        for (let x = 0; x < 128; x += 8) {
+          const checker = ((x + y) / 8) % 2 === 0;
+          ctx.fillStyle = checker ? '#253142' : '#121923';
+          ctx.fillRect(x, y, 8, 8);
+          ctx.fillStyle = checker ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.22)';
+          ctx.fillRect(x + 1, y + 1, 6, 3);
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(4, 4);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createQuiltedLeatherTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#f4f6f9';
+      ctx.fillRect(0, 0, 256, 256);
+
+      // Costuras en rombo (diamond-quilted luxury leather)
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+      ctx.lineWidth = 2.2;
+      const step = 32;
+      for (let i = -256; i <= 512; i += step) {
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i + 256, 256);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(i + 256, 0);
+        ctx.lineTo(i, 256);
+        ctx.stroke();
+      }
+      // Pespuntes finos dorados/gris
+      ctx.strokeStyle = 'rgba(203, 213, 225, 0.45)';
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.2;
+      for (let i = -256; i <= 512; i += step) {
+        ctx.beginPath();
+        ctx.moveTo(i + 2, 0);
+        ctx.lineTo(i + 258, 256);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(1.5, 1.5);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createUrbanGridTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+      // Base de manzanas urbanas cálidas de Santo Domingo
+      ctx.fillStyle = '#4e5d52';
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Patios/manzanas mixtas (concreto claro, techos terracota, parques)
+      const block = 128;
+      for (let by = 0; by < 512; by += block) {
+        for (let bx = 0; bx < 512; bx += block) {
+          // Calles de asfalto perimetrales
+          ctx.fillStyle = '#3b434c';
+          ctx.fillRect(bx, by, block, 14);
+          ctx.fillRect(bx, by, 14, block);
+          // Aceras claras
+          ctx.fillStyle = '#b4bcc2';
+          ctx.fillRect(bx + 14, by + 14, block - 14, 4);
+          ctx.fillRect(bx + 14, by + 14, 4, block - 14);
+          // Parcela interior variada
+          const pick = ((bx * 3 + by * 7) / block) % 4;
+          ctx.fillStyle = pick === 0 ? '#557d50' : pick === 1 ? '#7d8388' : pick === 2 ? '#6f7c6c' : '#8a867b';
+          ctx.fillRect(bx + 18, by + 18, block - 22, block - 22);
+          // Detalle de micro-edificaciones o piscinas
+          if (pick === 1 || pick === 3) {
+            ctx.fillStyle = 'rgba(220, 224, 228, 0.45)';
+            ctx.fillRect(bx + 30, by + 30, 32, 26);
+            ctx.fillRect(bx + 72, by + 48, 28, 34);
+          } else {
+            ctx.fillStyle = 'rgba(40, 102, 48, 0.55)';
+            ctx.fillRect(bx + 28, by + 28, 60, 58);
+          }
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(9, 14);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createFacadeTextures(baseHex, glassHex, accentHex) {
+      const diff = document.createElement('canvas');
+      diff.width = 256;
+      diff.height = 512;
+      const dCtx = diff.getContext('2d');
+      dCtx.fillStyle = baseHex;
+      dCtx.fillRect(0, 0, 256, 512);
+
+      const emis = document.createElement('canvas');
+      emis.width = 256;
+      emis.height = 512;
+      const eCtx = emis.getContext('2d');
+      eCtx.fillStyle = '#000000';
+      eCtx.fillRect(0, 0, 256, 512);
+
+      for (let y = 10; y < 502; y += 22) {
+        dCtx.fillStyle = accentHex;
+        dCtx.fillRect(0, y + 14, 256, 5);
+        for (let x = 8; x < 248; x += 26) {
+          const h = Math.sin(x * 1.9 + y * 0.77);
+          const litNight = h > -0.15;
+          dCtx.fillStyle = h > 0.25 ? glassHex : 'rgba(18, 40, 64, 0.88)';
+          dCtx.fillRect(x, y, 18, 12);
+          if (h > 0.25) {
+            dCtx.fillStyle = 'rgba(255, 255, 255, 0.30)';
+            dCtx.fillRect(x + 2, y + 1, 6, 4);
+          }
+          if (litNight) {
+            eCtx.fillStyle = h > 0.55 ? '#ffcf86' : h > 0.2 ? '#fff0cf' : '#7dd3fc';
+            eCtx.fillRect(x + 1, y + 1, 16, 10);
+          }
+        }
+      }
+      const map = new THREE.CanvasTexture(diff);
+      map.wrapS = THREE.RepeatWrapping;
+      map.wrapT = THREE.RepeatWrapping;
+      map.colorSpace = THREE.SRGBColorSpace;
+      const emissiveMap = new THREE.CanvasTexture(emis);
+      emissiveMap.wrapS = THREE.RepeatWrapping;
+      emissiveMap.wrapT = THREE.RepeatWrapping;
+      emissiveMap.colorSpace = THREE.SRGBColorSpace;
+      return { map, emissiveMap };
+    }
+
+    // Textura del smartphone de la consola central (app Fluir con reserva $100 USD)
+    function createPhoneScreenTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 0, 512);
+      g.addColorStop(0, '#041222');
+      g.addColorStop(1, '#09243d');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 256, 512);
+
+      // Header Fluir App
+      ctx.fillStyle = '#f5c451';
+      ctx.font = 'bold 34px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('FLUIR', 128, 74);
+      ctx.fillStyle = '#7dd3fc';
+      ctx.font = '600 15px "Segoe UI", sans-serif';
+      ctx.fillText('VUELO VIP CONFIRMADO', 128, 104);
+
+      // Check cian
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(128, 178, 38, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(110, 178);
+      ctx.lineTo(123, 192);
+      ctx.lineTo(148, 162);
+      ctx.stroke();
+
+      // Datos clave de la reserva
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 26px "Segoe UI", sans-serif';
+      ctx.fillText('SDQ → LA CALETA', 128, 266);
+
+      ctx.fillStyle = 'rgba(34, 211, 238, 0.16)';
+      ctx.fillRect(22, 298, 212, 82);
+      ctx.fillStyle = '#fde68a';
+      ctx.font = 'bold 32px "Segoe UI", monospace';
+      ctx.fillText('$100 USD', 128, 336);
+      ctx.fillStyle = '#a5f3fc';
+      ctx.font = '600 15px "Segoe UI", sans-serif';
+      ctx.fillText('AHORRO: 42 MIN VS TAPÓN', 128, 366);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '600 15px "Segoe UI", sans-serif';
+      ctx.fillText('UNIDAD: EHANG 216S #01', 128, 424);
+      ctx.fillText('C2 SATELITAL · IDAC OK', 128, 450);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    // =========================================================================
+    // 4. CIELO PROCEDURAL (DÍA / ATARDECER / NOCHE + ESTRELLAS) Y NUBES CÚMULOS
+    // =========================================================================
+    const skyUniforms = {
+      uSunDir: { value: currentSunDir.clone() },
+      uHorizonColor: { value: ATMOSPHERES.day.skyHorizon.clone() },
+      uMidColor: { value: ATMOSPHERES.day.skyMid.clone() },
+      uZenithColor: { value: ATMOSPHERES.day.skyZenith.clone() },
+      uSunDiscBoost: { value: ATMOSPHERES.day.sunDiscBoost },
+      uStarAlpha: { value: ATMOSPHERES.day.starAlpha }
+    };
+
+    const skyDome = new THREE.Mesh(
+      new THREE.SphereGeometry(5200, 44, 26),
+      new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        fog: false,
+        uniforms: skyUniforms,
+        vertexShader: /* glsl */ `
+          varying vec3 vWorldDir;
+          void main() {
+            vWorldDir = normalize(position);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          uniform vec3 uSunDir;
+          uniform vec3 uHorizonColor;
+          uniform vec3 uMidColor;
+          uniform vec3 uZenithColor;
+          uniform float uSunDiscBoost;
+          uniform float uStarAlpha;
+          varying vec3 vWorldDir;
+
+          float hash31(vec3 p) {
+            p = fract(p * 0.1031);
+            p += dot(p, p.yzx + 33.33);
+            return fract((p.x + p.y) * p.z);
+          }
+
+          void main() {
+            vec3 dir = normalize(vWorldDir);
+            float h = clamp(dir.y, 0.0, 1.0);
+            vec3 col = mix(uHorizonColor, uMidColor, pow(h, 0.42));
+            col = mix(col, uZenithColor, pow(h, 1.32));
+
+            // Estrellas nítidas en modo Noche Faro
+            if (uStarAlpha > 0.01 && dir.y > 0.04) {
+              vec3 cell = floor(dir * 290.0);
+              float st = hash31(cell);
+              if (st > 0.9965) {
+                float bright = smoothstep(0.9965, 1.0, st) * uStarAlpha * smoothstep(0.04, 0.25, dir.y);
+                col += vec3(0.92, 0.96, 1.0) * bright * 1.45;
+              }
+            }
+
+            float sunCos = max(dot(dir, normalize(uSunDir)), 0.0);
+            float mie = pow(sunCos, 9.0) * 0.30 + pow(sunCos, 54.0) * 0.45;
+            float sunDisc = smoothstep(0.9985, 0.9996, sunCos) * uSunDiscBoost;
+            col += mix(vec3(1.0, 0.88, 0.65), vec3(1.0, 0.96, 0.88), clamp(dir.y * 2.0, 0.0, 1.0)) * mie;
+            col += vec3(1.0, 0.97, 0.88) * sunDisc;
+
+            if (dir.y < 0.0) {
+              col = mix(uHorizonColor, uZenithColor * 0.6, clamp(-dir.y * 3.5, 0.0, 1.0));
+            }
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      })
+    );
+    scene.add(skyDome);
+
+    function createCloudTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 192;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      const baseGrad = ctx.createRadialGradient(256, 134, 24, 256, 136, 196);
+      baseGrad.addColorStop(0, 'rgba(205, 224, 242, 0.56)');
+      baseGrad.addColorStop(0.55, 'rgba(210, 232, 248, 0.28)');
+      baseGrad.addColorStop(1, 'rgba(210, 232, 248, 0)');
+      ctx.save();
+      ctx.scale(1.0, 0.34);
+      ctx.fillStyle = baseGrad;
+      ctx.beginPath();
+      ctx.arc(256, 134 / 0.34, 200, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      const puffs = [
+        { x: 112, y: 122, r: 58, a: 0.42 },
+        { x: 170, y: 102, r: 72, a: 0.62 },
+        { x: 244, y: 86, r: 86, a: 0.78 },
+        { x: 318, y: 96, r: 74, a: 0.68 },
+        { x: 382, y: 118, r: 60, a: 0.48 },
+        { x: 215, y: 118, r: 68, a: 0.56 },
+        { x: 295, y: 120, r: 66, a: 0.52 }
+      ];
+      for (const p of puffs) {
+        const g = ctx.createRadialGradient(p.x, p.y - p.r * 0.26, p.r * 0.1, p.x, p.y, p.r);
+        g.addColorStop(0, `rgba(255, 255, 255, ${p.a})`);
+        g.addColorStop(0.52, `rgba(241, 248, 255, ${p.a * 0.62})`);
+        g.addColorStop(1, 'rgba(220, 238, 252, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    const cloudGroup = new THREE.Group();
+    const cloudTex = createCloudTexture();
+    const cloudSprites = [];
+    for (let i = 0; i < 42; i++) {
+      const mat = new THREE.SpriteMaterial({
+        map: cloudTex,
+        transparent: true,
+        depthWrite: false,
+        opacity: 0.52 + rand() * 0.28,
+        fog: true
+      });
+      const baseOpacity = mat.opacity;
+      const sp = new THREE.Sprite(mat);
+      const sx = -1900 + rand() * 4500;
+      const sy = 250 + rand() * 240;
+      const sz = 1100 - rand() * 4800;
+      const w = 360 + rand() * 520;
+      sp.position.set(sx, sy, sz);
+      sp.scale.set(w, w * (0.28 + rand() * 0.08), 1);
+      cloudSprites.push({ sprite: sp, mat, baseOpacity, speed: 3.5 + rand() * 5.0 });
+      cloudGroup.add(sp);
+    }
+    scene.add(cloudGroup);
+
+    // =========================================================================
+    // 5. MAR CARIBE (SHADER GLSL DINÁMICO: TURQUESA ARRECIFE, ESPUMA Y SOL)
+    // =========================================================================
+    const oceanUniforms = {
+      uTime: { value: 0 },
+      uSunDir: { value: currentSunDir.clone() },
+      uSunColor: { value: ATMOSPHERES.day.sunColor.clone() },
+      uFogColor: { value: ATMOSPHERES.day.fogColor.clone() },
+      uFogDensity: { value: ATMOSPHERES.day.fogDensity },
+      uShallowColor: { value: ATMOSPHERES.day.waterShallow.clone() },
+      uMidColor: { value: ATMOSPHERES.day.waterMid.clone() },
+      uDeepColor: { value: ATMOSPHERES.day.waterDeep.clone() },
+      uSkyColor: { value: ATMOSPHERES.day.waterSky.clone() },
+      uSpecBoost: { value: 1.0 }
+    };
+
+    const oceanGeo = new THREE.PlaneGeometry(7600, 7600, 220, 220);
+    oceanGeo.rotateX(-Math.PI / 2);
+
+    const oceanMat = new THREE.ShaderMaterial({
+      uniforms: oceanUniforms,
+      vertexShader: /* glsl */ `
+        uniform float uTime;
+        varying vec3 vWorldPos;
+        varying vec3 vNormalW;
+        varying float vWaveCrest;
+
+        float waveHeight(vec2 p, float t) {
+          float h = 0.0;
+          h += sin(p.x * 0.060 + p.y * 0.032 + t * 1.15) * 0.42;
+          h += sin(p.x * 0.115 - p.y * 0.075 + t * 1.55) * 0.24;
+          h += cos(p.x * 0.042 + p.y * 0.095 - t * 0.90) * 0.31;
+          h += sin(p.x * 0.240 + p.y * 0.190 + t * 2.10) * 0.10;
+          return h;
+        }
+
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          float h = waveHeight(wp.xz, uTime);
+          wp.y += h;
+
+          float eps = 0.85;
+          float hx = waveHeight(wp.xz + vec2(eps, 0.0), uTime);
+          float hz = waveHeight(wp.xz + vec2(0.0, eps), uTime);
+          vNormalW = normalize(vec3(h - hx, eps, h - hz));
+
+          vWaveCrest = smoothstep(0.35, 1.05, h);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform float uTime;
+        uniform vec3 uSunDir;
+        uniform vec3 uSunColor;
+        uniform vec3 uFogColor;
+        uniform float uFogDensity;
+        uniform vec3 uShallowColor;
+        uniform vec3 uMidColor;
+        uniform vec3 uDeepColor;
+        uniform vec3 uSkyColor;
+        uniform float uSpecBoost;
+
+        varying vec3 vWorldPos;
+        varying vec3 vNormalW;
+        varying float vWaveCrest;
+
+        float coastX(float z) {
+          return 18.0 * sin(z * 0.0014) + 12.0 * cos(z * 0.0029 + 0.6) + 26.0 * sin(z * 0.00055 - 0.8);
+        }
+
+        float hash21(vec2 p) {
+          p = fract(p * vec2(123.34, 456.21));
+          p += dot(p, p + 45.32);
+          return fract(p.x * p.y);
+        }
+
+        float noise2(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          float a = hash21(i);
+          float b = hash21(i + vec2(1.0, 0.0));
+          float c = hash21(i + vec2(0.0, 1.0));
+          float d = hash21(i + vec2(1.0, 1.0));
+          return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+        }
+
+        void main() {
+          float cx = coastX(vWorldPos.z);
+          float coastDist = vWorldPos.x - cx;
+
+          float ozamaMask = 1.0 - smoothstep(68.0, 118.0, abs(vWorldPos.z + 1140.0));
+          float riverBlend = ozamaMask * smoothstep(20.0, -80.0, coastDist);
+
+          vec2 uv1 = vWorldPos.xz * 0.16 + vec2(uTime * 0.35, -uTime * 0.22);
+          vec2 uv2 = vWorldPos.xz * 0.34 + vec2(-uTime * 0.28, uTime * 0.31);
+          float n1 = noise2(uv1);
+          float n2 = noise2(uv2);
+          vec3 N = normalize(vNormalW + vec3((n1 - 0.5) * 0.16, 0.0, (n2 - 0.5) * 0.16));
+
+          vec3 V = normalize(cameraPosition - vWorldPos);
+          vec3 L = normalize(uSunDir);
+          vec3 H = normalize(L + V);
+
+          float dShallow = smoothstep(0.0, 120.0 + 18.0 * sin(vWorldPos.z * 0.012), max(coastDist, 0.0));
+          float dDeep = smoothstep(90.0, 760.0, max(coastDist, 0.0));
+          vec3 waterCol = mix(uShallowColor, uMidColor, dShallow);
+          waterCol = mix(waterCol, uDeepColor, dDeep);
+
+          float reefPatch = noise2(vWorldPos.xz * 0.032);
+          float reefMask = (1.0 - smoothstep(10.0, 130.0, max(coastDist, 0.0))) * smoothstep(-6.0, 6.0, coastDist);
+          waterCol = mix(waterCol, uShallowColor * 0.65, reefPatch * 0.30 * reefMask);
+          waterCol = mix(waterCol, uMidColor * 0.62, riverBlend * 0.72);
+
+          float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.8);
+          vec3 col = mix(waterCol, uSkyColor * 0.96, fresnel * 0.58);
+
+          float specBroad = pow(max(dot(N, H), 0.0), 38.0) * 0.52 * uSpecBoost;
+          float specSharp = pow(max(dot(N, H), 0.0), 280.0) * 2.15 * uSpecBoost;
+          col += uSunColor * (specBroad + specSharp);
+
+          float shoreWave = sin(coastDist * 0.48 - uTime * 2.1 + n1 * 4.5);
+          float shoreFoam = (1.0 - smoothstep(1.0, 19.0, max(coastDist, 0.0))) *
+                            smoothstep(-10.0, 0.0, coastDist) *
+                            smoothstep(0.08, 0.88, shoreWave * 0.6 + n2 * 0.55);
+          float reefBreak = (1.0 - smoothstep(0.0, 8.0, abs(coastDist - 85.0 - sin(vWorldPos.z * 0.015) * 12.0))) *
+                            smoothstep(0.55, 0.92, n1 * 0.7 + sin(uTime * 1.5 + vWorldPos.z * 0.08) * 0.3);
+          float crestFoam = vWaveCrest * 0.14 * smoothstep(0.5, 0.9, n2);
+          float totalFoam = clamp(shoreFoam * (1.0 - ozamaMask * 0.85) + reefBreak * 0.45 + crestFoam, 0.0, 0.95);
+          col = mix(col, mix(vec3(0.95, 0.99, 1.0), uSkyColor, 0.35), totalFoam);
+
+          float dist = length(cameraPosition - vWorldPos);
+          float fogFactor = 1.0 - exp(-pow(uFogDensity * dist, 2.0));
+          col = mix(col, uFogColor, clamp(fogFactor, 0.0, 1.0));
+
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `
+    });
+
+    const oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
+    oceanMesh.position.set(1600, 0, -1350);
+    scene.add(oceanMesh);
+
+    // =========================================================================
+    // 6. SANTO DOMINGO AUTÉNTICO: TRAMA URBANA, MALECÓN, TAPÓN, YATES E HITOS
+    // =========================================================================
+    const worldGroup = new THREE.Group();
+    scene.add(worldGroup);
+
+    // Referencias para animar iluminación según Sol Caribe / Atardecer VIP / Noche Faro
+    const buildingMats = [];
+    const streetLampGlowMat = new THREE.MeshStandardMaterial({
+      color: 0xffedd5,
+      emissive: 0xffc470,
+      emissiveIntensity: ATMOSPHERES.day.lampEmissive,
+      roughness: 0.2
+    });
+    const headlightMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      emissive: 0xfef9c3,
+      emissiveIntensity: ATMOSPHERES.day.trafficLightIntensity,
+      roughness: 0.2
+    });
+    const taillightMat = new THREE.MeshStandardMaterial({
+      color: 0xff3b3b,
+      emissive: 0xff2222,
+      emissiveIntensity: ATMOSPHERES.day.trafficLightIntensity,
+      roughness: 0.2
+    });
+    const faroBeamMat = new THREE.MeshBasicMaterial({
+      color: 0x7dd3fc,
+      transparent: true,
+      opacity: ATMOSPHERES.day.faroBeamOpacity,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending
+    });
+    const padSurfaceMats = [];
+    const beaconMaterials = [];
+
+    function createRoadTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#383f47';
+      ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 6000; i++) {
+        const x = rand() * 512;
+        const y = rand() * 512;
+        const v = 46 + Math.floor(rand() * 34);
+        ctx.fillStyle = `rgb(${v},${v + 2},${v + 5})`;
+        ctx.fillRect(x, y, 2, 2);
+      }
+      ctx.fillStyle = '#cfd3d6';
+      ctx.fillRect(0, 0, 26, 512);
+      ctx.fillRect(486, 0, 26, 512);
+      ctx.fillStyle = '#3b7c46';
+      ctx.fillRect(240, 0, 32, 512);
+      ctx.fillStyle = '#d4d8dc';
+      ctx.fillRect(236, 0, 4, 512);
+      ctx.fillRect(272, 0, 4, 512);
+      ctx.fillStyle = '#f8fafc';
+      for (let y = 0; y < 512; y += 64) {
+        ctx.fillRect(130, y + 8, 5, 34);
+        ctx.fillRect(376, y + 8, 5, 34);
+      }
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(32, 0, 4, 512);
+      ctx.fillRect(476, 0, 4, 512);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.ClampToEdgeWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(1, 70);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function buildCoastalStrip(zStart, zEnd, segs, offsetFn, heightFn, material) {
+      const positions = [];
+      const uvs = [];
+      const indices = [];
+      const total = segs + 1;
+      for (let i = 0; i < total; i++) {
+        const t = i / segs;
+        const z = lerp(zStart, zEnd, t);
+        const cx = coastX(z);
+        const [offA, offB] = offsetFn(z);
+        positions.push(cx + offA, heightFn(z, 0), z);
+        uvs.push(0, t);
+        positions.push(cx + offB, heightFn(z, 1), z);
+        uvs.push(1, t);
+        if (i < segs) {
+          const base = i * 2;
+          indices.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
+        }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      const mesh = new THREE.Mesh(geo, material);
+      mesh.receiveShadow = true;
+      return mesh;
+    }
+
+    function buildCoastlineAndMalecon() {
+      const promenadeMat = new THREE.MeshStandardMaterial({ color: 0xe6e0d2, roughness: 0.88, metalness: 0.03 });
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0xf4efe4, roughness: 0.78 });
+      const urbanGroundMat = new THREE.MeshStandardMaterial({ map: createUrbanGridTexture(), roughness: 0.94, metalness: 0.02 });
+      const parkGrassMat = new THREE.MeshStandardMaterial({ color: 0x458048, roughness: 0.96 });
+      const roadMat = new THREE.MeshStandardMaterial({ map: createRoadTexture(), roughness: 0.84, metalness: 0.06 });
+
+      const segments = [
+        { z0: 950, z1: OZAMA_Z + OZAMA_HALF_WIDTH },
+        { z0: OZAMA_Z - OZAMA_HALF_WIDTH, z1: -3650 }
+      ];
+
+      for (const s of segments) {
+        const len = Math.abs(s.z0 - s.z1);
+        const n = Math.max(40, Math.round(len / 18));
+
+        // Talud rocoso de arrecife coralino
+        const reefPositions = [];
+        const reefColors = [];
+        const reefIndices = [];
+        const cols = 4;
+        for (let i = 0; i <= n; i++) {
+          const t = i / n;
+          const z = lerp(s.z0, s.z1, t);
+          const cx = coastX(z);
+          for (let j = 0; j < cols; j++) {
+            const jt = j / (cols - 1);
+            const jag = Math.sin(z * 0.14 + j * 1.9) * 2.2 + Math.cos(z * 0.37) * 1.1;
+            const ox = lerp(-24, 14, jt) + (j === cols - 1 ? jag : jag * 0.45);
+            const oy = j === 0 ? 4.35 : j === 1 ? 3.55 + Math.sin(z * 0.21) * 0.45 : j === 2 ? 1.2 + Math.cos(z * 0.29) * 0.45 : -1.5;
+            reefPositions.push(cx + ox, oy, z);
+            const c = j < 2 ? new THREE.Color(0xcabca0) : new THREE.Color(0x968973);
+            if (j === 2) c.offsetHSL(0, 0, Math.sin(z * 0.3) * 0.04);
+            reefColors.push(c.r, c.g, c.b);
+          }
+          if (i < n) {
+            for (let j = 0; j < cols - 1; j++) {
+              const a = i * cols + j;
+              reefIndices.push(a, a + 1, a + cols, a + 1, a + cols + 1, a + cols);
+            }
+          }
+        }
+        const reefGeo = new THREE.BufferGeometry();
+        reefGeo.setAttribute('position', new THREE.Float32BufferAttribute(reefPositions, 3));
+        reefGeo.setAttribute('color', new THREE.Float32BufferAttribute(reefColors, 3));
+        reefGeo.setIndex(reefIndices);
+        reefGeo.computeVertexNormals();
+        const reefMesh = new THREE.Mesh(reefGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96 }));
+        reefMesh.receiveShadow = true;
+        worldGroup.add(reefMesh);
+
+        worldGroup.add(buildCoastalStrip(s.z0, s.z1, n, () => [-40, -23], () => 4.36, promenadeMat));
+        worldGroup.add(buildCoastalStrip(s.z0, s.z1, n, () => [-24.5, -23.0], () => 5.15, wallMat));
+        worldGroup.add(buildCoastalStrip(s.z0, s.z1, n, () => [-66, -40], () => 4.38, roadMat));
+        worldGroup.add(buildCoastalStrip(s.z0, s.z1, n, () => [-2400, -66], (z, b) => (b === 0 ? 11.5 : 4.34), urbanGroundMat));
+      }
+
+      // Base continental de cierre profundo detrás del Río Ozama
+      const inlandBank = new THREE.Mesh(new THREE.BoxGeometry(2000, 10, 420), parkGrassMat);
+      inlandBank.position.set(coastX(OZAMA_Z) - 1220, 4.5, OZAMA_Z);
+      inlandBank.receiveShadow = true;
+      worldGroup.add(inlandBank);
+
+      // Farolas costeras a lo largo del Malecón (cobran protagonismo al atardecer y de noche)
+      const lampPositions = [];
+      for (let z = 780; z > -2600; z -= 42) {
+        if (Math.abs(z - OZAMA_Z) < OZAMA_HALF_WIDTH + 16) continue;
+        lampPositions.push({ x: coastX(z) - 39.2, z });
+        lampPositions.push({ x: coastX(z) - 67.2, z });
+      }
+      const poleMesh = new THREE.InstancedMesh(
+        new THREE.CylinderGeometry(0.18, 0.24, 9.5, 6),
+        new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.6, roughness: 0.4 }),
+        lampPositions.length
+      );
+      const bulbMesh = new THREE.InstancedMesh(
+        new THREE.SphereGeometry(0.75, 8, 8),
+        streetLampGlowMat,
+        lampPositions.length
+      );
+      const dummy = new THREE.Object3D();
+      lampPositions.forEach((p, i) => {
+        dummy.position.set(p.x, 4.38 + 4.75, p.z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        poleMesh.setMatrixAt(i, dummy.matrix);
+        dummy.position.set(p.x, 4.38 + 9.6, p.z);
+        dummy.updateMatrix();
+        bulbMesh.setMatrixAt(i, dummy.matrix);
+      });
+      poleMesh.instanceMatrix.needsUpdate = true;
+      bulbMesh.instanceMatrix.needsUpdate = true;
+      worldGroup.add(poleMesh, bulbMesh);
+
+      // Puente Juan Bosch estilizado cruzando el Río Ozama
+      const bridgeGroup = new THREE.Group();
+      const bx = coastX(OZAMA_Z) - 185;
+      const deckMat = new THREE.MeshStandardMaterial({ color: 0xd6d3cd, roughness: 0.8 });
+      const archMat = new THREE.MeshStandardMaterial({
+        color: 0x0ea5e9,
+        emissive: 0x0284c7,
+        emissiveIntensity: 0.35,
+        roughness: 0.32,
+        metalness: 0.5
+      });
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(28, 3, OZAMA_HALF_WIDTH * 2 + 50), deckMat);
+      deck.position.set(bx, 18, OZAMA_Z);
+      bridgeGroup.add(deck);
+      for (const side of [-12, 12]) {
+        const archCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(bx + side, 18, OZAMA_Z - 90),
+          new THREE.Vector3(bx + side, 50, OZAMA_Z - 35),
+          new THREE.Vector3(bx + side, 58, OZAMA_Z),
+          new THREE.Vector3(bx + side, 50, OZAMA_Z + 35),
+          new THREE.Vector3(bx + side, 18, OZAMA_Z + 90)
+        ]);
+        bridgeGroup.add(new THREE.Mesh(new THREE.TubeGeometry(archCurve, 28, 1.6, 8, false), archMat));
+      }
+      for (const pz of [OZAMA_Z - 72, OZAMA_Z + 72]) {
+        const pillar = new THREE.Mesh(new THREE.BoxGeometry(24, 22, 10), wallMat);
+        pillar.position.set(bx, 8, pz);
+        bridgeGroup.add(pillar);
+      }
+      worldGroup.add(bridgeGroup);
+
+      // Parque del Este / colina verde que rodea el Faro a Colón
+      const faroHill = new THREE.Mesh(
+        new THREE.CylinderGeometry(235, 310, 6.8, 28),
+        parkGrassMat
+      );
+      faroHill.position.set(FARO_POS.x, 3.8, FARO_POS.z);
+      faroHill.receiveShadow = true;
+      worldGroup.add(faroHill);
+    }
+    buildCoastlineAndMalecon();
+
+    // Palmeras tropicales instanciadas
+    function buildPalms() {
+      const trunkCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(0.35, 3.6, 0.1),
+        new THREE.Vector3(0.95, 7.2, 0.2),
+        new THREE.Vector3(1.25, 10.6, 0.25)
+      ]);
+      const trunkGeo = new THREE.TubeGeometry(trunkCurve, 9, 0.24, 6, false);
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x8b6f4e, roughness: 0.92 });
+
+      const frondPositions = [];
+      const frondIndices = [];
+      const frondCount = 9;
+      let vOffset = 0;
+      for (let f = 0; f < frondCount; f++) {
+        const ang = (f / frondCount) * Math.PI * 2 + (f % 2) * 0.18;
+        const droop = f % 2 === 0 ? 1.0 : 0.72;
+        const segs = 5;
+        const len = 4.2 + (f % 3) * 0.45;
+        const dx = Math.cos(ang), dz = Math.sin(ang);
+        const px = -dz, pz = dx;
+        for (let s = 0; s <= segs; s++) {
+          const t = s / segs;
+          const r = t * len;
+          const h = Math.sin(t * Math.PI * 0.72) * 1.45 - Math.pow(t, 2.0) * (1.85 * droop);
+          const w = Math.sin(t * Math.PI) * 0.68 + (s === 0 ? 0.12 : 0.02);
+          frondPositions.push(1.25 + dx * r + px * w, 10.6 + h, 0.25 + dz * r + pz * w);
+          frondPositions.push(1.25 + dx * r - px * w, 10.6 + h, 0.25 + dz * r - pz * w);
+          if (s < segs) {
+            const b = vOffset + s * 2;
+            frondIndices.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
+          }
+        }
+        vOffset += (segs + 1) * 2;
+      }
+      const crownGeo = new THREE.BufferGeometry();
+      crownGeo.setAttribute('position', new THREE.Float32BufferAttribute(frondPositions, 3));
+      crownGeo.setIndex(frondIndices);
+      crownGeo.computeVertexNormals();
+      const crownMat = new THREE.MeshStandardMaterial({ color: 0x2f8f3c, roughness: 0.75, side: THREE.DoubleSide });
+
+      const palmTransforms = [];
+      const addPalm = (x, y, z, sMin, sMax) => {
+        if (Math.abs(z - OZAMA_Z) < OZAMA_HALF_WIDTH + 14) return;
+        palmTransforms.push({ x, y, z, s: sMin + rand() * (sMax - sMin), ry: rand() * Math.PI * 2 });
+      };
+
+      for (let z = 820; z > -3400; z -= 22) {
+        const cx = coastX(z);
+        addPalm(cx - 29 + (rand() - 0.5) * 4, 4.35, z + (rand() - 0.5) * 6, 0.78, 1.2);
+        if (rand() > 0.35) addPalm(cx - 53, 4.38, z + 10, 0.68, 0.96);
+        if (rand() > 0.45) addPalm(cx - 72 - rand() * 44, 4.5, z + (rand() - 0.5) * 14, 0.84, 1.28);
+      }
+      for (let i = 0; i < 85; i++) {
+        const a = rand() * Math.PI * 2;
+        const r = 140 + rand() * 145;
+        addPalm(FARO_POS.x + Math.cos(a) * r, 4.8, FARO_POS.z + Math.sin(a) * r, 0.88, 1.38);
+      }
+
+      const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, palmTransforms.length);
+      const crowns = new THREE.InstancedMesh(crownGeo, crownMat, palmTransforms.length);
+      const dummy = new THREE.Object3D();
+      const tint = new THREE.Color();
+      palmTransforms.forEach((p, i) => {
+        dummy.position.set(p.x, p.y, p.z);
+        dummy.rotation.set(0, p.ry, 0);
+        dummy.scale.set(p.s, p.s * (0.9 + rand() * 0.25), p.s);
+        dummy.updateMatrix();
+        trunks.setMatrixAt(i, dummy.matrix);
+        crowns.setMatrixAt(i, dummy.matrix);
+        tint.setHSL(0.30 + (rand() - 0.5) * 0.05, 0.54, 0.34 + rand() * 0.14);
+        crowns.setColorAt(i, tint);
+      });
+      trunks.instanceMatrix.needsUpdate = true;
+      crowns.instanceMatrix.needsUpdate = true;
+      if (crowns.instanceColor) crowns.instanceColor.needsUpdate = true;
+      worldGroup.add(trunks, crowns);
+    }
+    buildPalms();
+
+    // El "Tapón" del Malecón: 140 vehículos con faros blancos y luces traseras rojas
+    const TRAFFIC_COUNT = 140;
+    const carBodyGeo = new THREE.BoxGeometry(2.15, 1.35, 4.6);
+    const carMat = new THREE.MeshStandardMaterial({ roughness: 0.35, metalness: 0.45 });
+    const trafficMesh = new THREE.InstancedMesh(carBodyGeo, carMat, TRAFFIC_COUNT);
+    const lightBarGeo = new THREE.BoxGeometry(1.75, 0.36, 0.28);
+    const headLightMesh = new THREE.InstancedMesh(lightBarGeo, headlightMat, TRAFFIC_COUNT);
+    const tailLightMesh = new THREE.InstancedMesh(lightBarGeo, taillightMat, TRAFFIC_COUNT);
+
+    const trafficData = [];
+    const carPalette = [0xf8fafc, 0x0ea5e9, 0xef4444, 0x94a3b8, 0xfacc15, 0x1e293b, 0x10b981, 0xf97316, 0xcbd5e1];
+    const tmpColor = new THREE.Color();
+
+    for (let i = 0; i < TRAFFIC_COUNT; i++) {
+      const northBound = i % 2 === 0;
+      const onEastSide = i < TRAFFIC_COUNT * 0.35;
+      const zMin = onEastSide ? -3300 : OZAMA_Z + OZAMA_HALF_WIDTH + 25;
+      const zMax = onEastSide ? OZAMA_Z - OZAMA_HALF_WIDTH - 25 : 880;
+      const lane = northBound ? (i % 4 === 0 ? -44.8 : -49.2) : (i % 4 === 1 ? -56.8 : -61.2);
+      const scaleZ = rand() > 0.86 ? 2.05 : 1.0;
+      // Simulamos tráfico denso (tapón moderado-lento en el Malecón para contrastar con los 100 km/h aéreos)
+      trafficData.push({
+        z: lerp(zMin, zMax, rand()),
+        zMin,
+        zMax,
+        dir: northBound ? -1 : 1,
+        laneOffset: lane,
+        speed: onEastSide ? 11 + rand() * 9 : 4.2 + rand() * 6.5,
+        scaleZ
+      });
+      tmpColor.setHex(carPalette[Math.floor(rand() * carPalette.length)]);
+      trafficMesh.setColorAt(i, tmpColor);
+    }
+    if (trafficMesh.instanceColor) trafficMesh.instanceColor.needsUpdate = true;
+    worldGroup.add(trafficMesh, headLightMesh, tailLightMesh);
+
+    const trafficDummy = new THREE.Object3D();
+    function updateTraffic(dt) {
+      for (let i = 0; i < TRAFFIC_COUNT; i++) {
+        const car = trafficData[i];
+        car.z += car.dir * car.speed * dt;
+        if (car.z < car.zMin) car.z = car.zMax;
+        if (car.z > car.zMax) car.z = car.zMin;
+        const x = coastX(car.z) + car.laneOffset;
+        const slope = coastSlopeX(car.z);
+        const yawCar = Math.atan2(slope, 1);
+        const halfLen = 2.32 * car.scaleZ;
+
+        trafficDummy.position.set(x, 4.38 + 0.72, car.z);
+        trafficDummy.rotation.set(0, yawCar, 0);
+        trafficDummy.scale.set(1, car.scaleZ > 1.5 ? 1.55 : 1, car.scaleZ);
+        trafficDummy.updateMatrix();
+        trafficMesh.setMatrixAt(i, trafficDummy.matrix);
+
+        const fx = Math.sin(yawCar) * car.dir;
+        const fz = Math.cos(yawCar) * car.dir;
+        trafficDummy.scale.set(1, 1, 1);
+        trafficDummy.position.set(x + fx * halfLen, 4.38 + 0.78, car.z + fz * halfLen);
+        trafficDummy.updateMatrix();
+        headLightMesh.setMatrixAt(i, trafficDummy.matrix);
+
+        trafficDummy.position.set(x - fx * halfLen, 4.38 + 0.78, car.z - fz * halfLen);
+        trafficDummy.updateMatrix();
+        tailLightMesh.setMatrixAt(i, trafficDummy.matrix);
+      }
+      trafficMesh.instanceMatrix.needsUpdate = true;
+      headLightMesh.instanceMatrix.needsUpdate = true;
+      tailLightMesh.instanceMatrix.needsUpdate = true;
+    }
+
+    // Yates y catamaranes blancos de lujo en el Mar Caribe con estelas en "V"
+    const yachts = [];
+    function buildYachts() {
+      const hullMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.22, metalness: 0.16 });
+      const cabinGlassMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.12, metalness: 0.72 });
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0xb08968, roughness: 0.72 });
+      const wakeMat = new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0.34,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      });
+
+      const specs = [
+        { offX: 165, z: -120, speed: 6.2, scale: 1.15 },
+        { offX: 250, z: -480, speed: -4.8, scale: 1.4 },
+        { offX: 190, z: -860, speed: 7.4, scale: 1.0 },
+        { offX: 320, z: -1340, speed: 5.5, scale: 1.55 },
+        { offX: 235, z: -1720, speed: -6.0, scale: 1.25 },
+        { offX: 360, z: -640, speed: 4.5, scale: 1.2 }
+      ];
+
+      for (const s of specs) {
+        const yGroup = new THREE.Group();
+        const hull = new THREE.Mesh(new THREE.BoxGeometry(5.8, 2.2, 18.5), hullMat);
+        hull.position.y = 0.9;
+        yGroup.add(hull);
+        const bow = new THREE.Mesh(new THREE.ConeGeometry(4.1, 7.5, 4), hullMat);
+        bow.rotation.set(-Math.PI / 2, Math.PI / 4, 0);
+        bow.scale.set(1, 1, 0.55);
+        bow.position.set(0, 1.0, -12.6);
+        yGroup.add(bow);
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.4, 15.0), woodMat);
+        deck.position.y = 2.05;
+        yGroup.add(deck);
+        const super1 = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.2, 10.5), hullMat);
+        super1.position.set(0, 3.2, -0.5);
+        yGroup.add(super1);
+        const win = new THREE.Mesh(new THREE.BoxGeometry(4.32, 0.95, 7.8), cabinGlassMat);
+        win.position.set(0, 3.4, -1.0);
+        yGroup.add(win);
+        const fly = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.4, 6.2), hullMat);
+        fly.position.set(0, 4.9, 1.2);
+        yGroup.add(fly);
+
+        // Estela en V sobre el agua
+        const wakeGeo = new THREE.PlaneGeometry(14, 42);
+        wakeGeo.rotateX(-Math.PI / 2);
+        const wake = new THREE.Mesh(wakeGeo, wakeMat);
+        wake.position.set(0, 0.25, 29);
+        yGroup.add(wake);
+
+        yGroup.scale.setScalar(s.scale);
+        yGroup.rotation.y = s.speed > 0 ? 0 : Math.PI;
+        yGroup.position.set(coastX(s.z) + s.offX, 0.1, s.z);
+        worldGroup.add(yGroup);
+        yachts.push({ group: yGroup, offX: s.offX, z: s.z, speed: s.speed });
+      }
+    }
+    buildYachts();
+
+    function updateYachts(dt, tSec) {
+      for (const y of yachts) {
+        y.z -= y.speed * dt;
+        if (y.z < -2300) y.z = 260;
+        if (y.z > 260) y.z = -2300;
+        y.group.position.set(coastX(y.z) + y.offX, 0.12 + Math.sin(tSec * 1.4 + y.offX) * 0.28, y.z);
+      }
+    }
+
+    // Skyline escalonado realista + Malecón Center + Obelisco Macho + Fortaleza Ozama
+    function buildSkyline() {
+      const specs = [
+        { base: '#eef3f7', glass: '#7dd3fc', accent: '#cbd5e1' },
+        { base: '#f3ebdf', glass: '#67e8f9', accent: '#d6c7b2' },
+        { base: '#d9e5f0', glass: '#38bdf8', accent: '#94a3b8' }
+      ];
+      specs.forEach((sp) => {
+        const tex = createFacadeTextures(sp.base, sp.glass, sp.accent);
+        const mat = new THREE.MeshStandardMaterial({
+          map: tex.map,
+          emissive: new THREE.Color(0xffffff),
+          emissiveMap: tex.emissiveMap,
+          emissiveIntensity: ATMOSPHERES.day.buildingEmissive,
+          roughness: 0.42,
+          metalness: 0.30
+        });
+        buildingMats.push(mat);
+      });
+
+      const podiumMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.65, metalness: 0.18 });
+      const crownMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35, metalness: 0.55 });
+      const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+
+      const towerLists = [[], [], []];
+      const podiumList = [];
+      const crownList = [];
+
+      const pushBuilding = (x, z, w, d, h, matIdx) => {
+        const podH = Math.min(12, h * 0.18);
+        podiumList.push({ x, y: 4.3 + podH * 0.5, z, w: w * 1.18, h: podH, d: d * 1.18 });
+        towerLists[matIdx].push({ x, y: 4.3 + h * 0.5, z, w, h, d });
+        if (h > 42) {
+          const ch = 6 + (h % 7);
+          crownList.push({ x, y: 4.3 + h + ch * 0.5, z, w: w * 0.68, h: ch, d: d * 0.68 });
+        }
+      };
+
+      // Trío icónico estilo Malecón Center frente al Caribe
+      const mcZ = -560;
+      const mcX = coastX(mcZ) - 118;
+      for (let i = -1; i <= 1; i++) {
+        pushBuilding(mcX, mcZ + i * 44, 28, 28, i === 0 ? 128 : 112, 2);
+      }
+
+      // Torres modernas y hoteles del Malecón (z: +620 .. -960)
+      for (let z = 620; z > -960; z -= 48) {
+        if (Math.abs(z - mcZ) < 95) continue;
+        const cx = coastX(z);
+        if (rand() > 0.15) {
+          pushBuilding(cx - 108 - rand() * 34, z + (rand() - 0.5) * 14, 22 + rand() * 30, 20 + rand() * 26, 38 + Math.pow(rand(), 0.72) * 102, Math.floor(rand() * 3));
+        }
+        for (let row = 0; row < 2; row++) {
+          if (rand() > 0.24) {
+            pushBuilding(cx - 205 - row * 125 - rand() * 60, z + (rand() - 0.5) * 24, 26 + rand() * 34, 24 + rand() * 32, 26 + Math.pow(rand(), 0.88) * 84, Math.floor(rand() * 3));
+          }
+        }
+      }
+
+      // Santo Domingo Este / La Caleta (baja altura para destacar el Faro a Colón)
+      for (let z = -1290; z > -3200; z -= 72) {
+        const cx = coastX(z);
+        const nearFaro = Math.abs(z - FARO_POS.z) < 260;
+        const count = nearFaro ? 1 : 2;
+        for (let k = 0; k < count; k++) {
+          const bx = cx - (nearFaro ? 560 + rand() * 260 : 120 + k * 145 + rand() * 140);
+          pushBuilding(bx, z + (rand() - 0.5) * 24, 24 + rand() * 32, 24 + rand() * 30, 14 + rand() * (nearFaro ? 22 : 34), Math.floor(rand() * 3));
+        }
+      }
+
+      const d = new THREE.Object3D();
+      const emitInstanced = (list, mat) => {
+        if (!list.length) return;
+        const mesh = new THREE.InstancedMesh(boxGeo, mat, list.length);
+        list.forEach((b, i) => {
+          d.position.set(b.x, b.y, b.z);
+          d.rotation.set(0, 0, 0);
+          d.scale.set(b.w, b.h, b.d);
+          d.updateMatrix();
+          mesh.setMatrixAt(i, d.matrix);
+        });
+        mesh.instanceMatrix.needsUpdate = true;
+        mesh.receiveShadow = true;
+        worldGroup.add(mesh);
+      };
+
+      towerLists.forEach((list, idx) => emitInstanced(list, buildingMats[idx]));
+      emitInstanced(podiumList, podiumMat);
+      emitInstanced(crownList, crownMat);
+
+      // Obelisco Macho del Malecón (con iluminación arquitectónica cálida)
+      const obelisk = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.4, 3.8, 44, 4),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0x38bdf8, emissiveIntensity: 0.16, roughness: 0.42 })
+      );
+      obelisk.position.set(coastX(-360) - 34, 4.4 + 22, -360);
+      obelisk.rotation.y = Math.PI / 4;
+      worldGroup.add(obelisk);
+
+      // Fortaleza Ozama (torreón de piedra histórica junto a la desembocadura del Río Ozama)
+      const fortMat = new THREE.MeshStandardMaterial({ color: 0xd6c3a1, roughness: 0.92 });
+      const fortBase = new THREE.Mesh(new THREE.BoxGeometry(36, 14, 36), fortMat);
+      fortBase.position.set(coastX(-1030) - 102, 4.4 + 7, -1030);
+      worldGroup.add(fortBase);
+      const fortTower = new THREE.Mesh(new THREE.BoxGeometry(16, 26, 16), fortMat);
+      fortTower.position.set(coastX(-1030) - 102, 4.4 + 13, -1030);
+      worldGroup.add(fortTower);
+
+      // Zona Colonial cálida
+      const colonialMesh = new THREE.InstancedMesh(boxGeo, new THREE.MeshStandardMaterial({ color: 0xe9cfa6, roughness: 0.9 }), 28);
+      for (let i = 0; i < 28; i++) {
+        const z = -980 - rand() * 88;
+        const x = coastX(z) - 128 - rand() * 190;
+        const h = 9 + rand() * 10;
+        d.position.set(x, h * 0.5 + 4.4, z);
+        d.rotation.set(0, (rand() - 0.5) * 0.12, 0);
+        d.scale.set(16 + rand() * 18, h, 14 + rand() * 16);
+        d.updateMatrix();
+        colonialMesh.setMatrixAt(i, d.matrix);
+      }
+      colonialMesh.instanceMatrix.needsUpdate = true;
+      worldGroup.add(colonialMesh);
+
+      // Copas frondosas de árboles tropicales en parques y ciudad
+      const treeGeo = new THREE.IcosahedronGeometry(6.8, 1);
+      const treeMat = new THREE.MeshStandardMaterial({ color: 0x2f7d3a, roughness: 0.92 });
+      const treeCount = 290;
+      const treeMesh = new THREE.InstancedMesh(treeGeo, treeMat, treeCount);
+      for (let i = 0; i < treeCount; i++) {
+        const z = 560 - rand() * 3400;
+        if (Math.abs(z - OZAMA_Z) < OZAMA_HALF_WIDTH + 18) continue;
+        const cx = coastX(z);
+        const x = cx - 78 - rand() * 520;
+        const s = 0.8 + rand() * 1.5;
+        d.position.set(x, 4.5 + s * 3.4, z);
+        d.rotation.set(0, rand() * Math.PI, 0);
+        d.scale.set(s * 1.25, s * 0.78, s * 1.15);
+        d.updateMatrix();
+        treeMesh.setMatrixAt(i, d.matrix);
+        tmpColor.setHSL(0.31 + (rand() - 0.5) * 0.05, 0.48, 0.28 + rand() * 0.14);
+        treeMesh.setColorAt(i, tmpColor);
+      }
+      treeMesh.instanceMatrix.needsUpdate = true;
+      if (treeMesh.instanceColor) treeMesh.instanceColor.needsUpdate = true;
+      worldGroup.add(treeMesh);
+    }
+    buildSkyline();
+
+    // Faro a Colón (cruz horizontal monumental con haces de luz que dominan la noche)
+    function buildFaroAColon() {
+      const group = new THREE.Group();
+      group.position.set(FARO_POS.x, FARO_POS.baseY, FARO_POS.z);
+      group.rotation.y = 0.08;
+
+      const stoneLight = new THREE.MeshStandardMaterial({ color: 0xe6e0d2, roughness: 0.76 });
+      const stoneDark = new THREE.MeshStandardMaterial({ color: 0x9c9586, roughness: 0.86 });
+      const recessMat = new THREE.MeshStandardMaterial({
+        color: 0x1e293b,
+        emissive: 0x38bdf8,
+        emissiveIntensity: 1.85,
+        roughness: 0.3
+      });
+
+      const longBase = new THREE.Mesh(new THREE.BoxGeometry(44, 18, 240), stoneDark);
+      longBase.position.y = 9;
+      group.add(longBase);
+      const crossBase = new THREE.Mesh(new THREE.BoxGeometry(148, 18, 44), stoneDark);
+      crossBase.position.set(0, 9, -28);
+      group.add(crossBase);
+      const longTop = new THREE.Mesh(new THREE.BoxGeometry(30, 16, 218), stoneLight);
+      longTop.position.y = 24;
+      group.add(longTop);
+      const crossTop = new THREE.Mesh(new THREE.BoxGeometry(132, 16, 30), stoneLight);
+      crossTop.position.set(0, 24, -28);
+      group.add(crossTop);
+
+      const slitLong = new THREE.Mesh(new THREE.BoxGeometry(6.8, 2.0, 208), recessMat);
+      slitLong.position.y = 32.5;
+      group.add(slitLong);
+      const slitCross = new THREE.Mesh(new THREE.BoxGeometry(122, 2.0, 6.8), recessMat);
+      slitCross.position.set(0, 32.5, -28);
+      group.add(slitCross);
+
+      // Haces luminosos verticales de la cruz (espectaculares en Atardecer VIP y Noche Faro)
+      const beamLong = new THREE.Mesh(new THREE.PlaneGeometry(28, 480), faroBeamMat);
+      beamLong.position.set(0, 270, -28);
+      group.add(beamLong);
+      const beamCross = new THREE.Mesh(new THREE.PlaneGeometry(28, 480), faroBeamMat);
+      beamCross.position.set(0, 270, -28);
+      beamCross.rotation.y = Math.PI / 2;
+      group.add(beamCross);
+
+      worldGroup.add(group);
+    }
+    buildFaroAColon();
+
+    // Vertipuertos eVTOL con "H" LED iluminada
+    function createHelipadTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#151e29';
+      ctx.fillRect(0, 0, 512, 512);
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 22;
+      ctx.beginPath();
+      ctx.arc(256, 256, 224, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(245, 196, 81, 0.9)';
+      ctx.lineWidth = 10;
+      ctx.setLineDash([28, 22]);
+      ctx.beginPath();
+      ctx.arc(256, 256, 178, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#67e8f9';
+      ctx.shadowColor = '#22d3ee';
+      ctx.shadowBlur = 24;
+      ctx.fillRect(168, 134, 42, 244);
+      ctx.fillRect(302, 134, 42, 244);
+      ctx.fillRect(168, 234, 176, 44);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function buildVertiports() {
+      const padTex = createHelipadTexture();
+      const deckSideMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.35, metalness: 0.35 });
+      const glassMat = new THREE.MeshStandardMaterial({
+        color: 0x38bdf8,
+        roughness: 0.14,
+        metalness: 0.8,
+        transparent: true,
+        opacity: 0.72
+      });
+
+      for (const vp of VERTIPORTS) {
+        const g = new THREE.Group();
+        g.position.set(vp.x, 0, vp.z);
+
+        const padSurfaceMat = new THREE.MeshStandardMaterial({
+          map: padTex,
+          emissive: 0x0ea5e9,
+          emissiveMap: padTex,
+          emissiveIntensity: ATMOSPHERES.day.padEmissive,
+          roughness: 0.4,
+          metalness: 0.3
+        });
+        padSurfaceMats.push(padSurfaceMat);
+
+        const pier = new THREE.Mesh(new THREE.BoxGeometry(vp.offsetFromCoast + 46, vp.deckY, vp.radius * 1.45), deckSideMat);
+        pier.position.set(-(vp.offsetFromCoast + 20) * 0.5, vp.deckY * 0.5 - 0.8, 0);
+        pier.receiveShadow = true;
+        g.add(pier);
+
+        const deck = new THREE.Mesh(new THREE.CylinderGeometry(vp.radius, vp.radius + 1.5, 1.4, 8), deckSideMat);
+        deck.position.y = vp.deckY - 0.7;
+        deck.receiveShadow = true;
+        g.add(deck);
+
+        const padPlane = new THREE.Mesh(new THREE.CircleGeometry(vp.radius - 1.2, 48), padSurfaceMat);
+        padPlane.rotation.x = -Math.PI / 2;
+        padPlane.position.y = vp.deckY + 0.04;
+        g.add(padPlane);
+
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2;
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.3, 10, 10), deckSideMat);
+          leg.position.set(Math.cos(a) * (vp.radius - 4), 1.5, Math.sin(a) * (vp.radius - 4));
+          g.add(leg);
+        }
+
+        const beaconGeo = new THREE.SphereGeometry(0.58, 10, 10);
+        const beaconMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.25, 1.4, 1.8) });
+        beaconMaterials.push(beaconMat);
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          const b = new THREE.Mesh(beaconGeo, beaconMat);
+          b.position.set(Math.cos(a) * (vp.radius - 0.7), vp.deckY + 0.65, Math.sin(a) * (vp.radius - 0.7));
+          g.add(b);
+        }
+
+        const termBody = new THREE.Mesh(new THREE.BoxGeometry(16, 6.2, 24), glassMat);
+        termBody.position.set(-vp.radius - 14, vp.deckY + 3.1, 0);
+        g.add(termBody);
+        const termRoof = new THREE.Mesh(new THREE.BoxGeometry(20, 0.8, 28), deckSideMat);
+        termRoof.position.set(-vp.radius - 14, vp.deckY + 6.5, 0);
+        g.add(termRoof);
+
+        worldGroup.add(g);
+      }
+    }
+    buildVertiports();
+
+    // Ruta costera spline cerrada
+    const routePoints = [
+      new THREE.Vector3(coastX(140) + 42, 68, 140),
+      new THREE.Vector3(coastX(-260) + 34, 68, -260),
+      new THREE.Vector3(coastX(-760) + 28, 68, -760),
+      new THREE.Vector3(coastX(-1140) + 36, 68, -1140),
+      new THREE.Vector3(coastX(-1520) + 40, 68, -1520),
+      new THREE.Vector3(coastX(-1940) + 44, 68, -1940),
+      new THREE.Vector3(coastX(-2180) + 240, 74, -2180),
+      new THREE.Vector3(coastX(-1650) + 420, 74, -1650),
+      new THREE.Vector3(coastX(-850) + 430, 72, -850),
+      new THREE.Vector3(coastX(20) + 350, 70, 20),
+      new THREE.Vector3(coastX(280) + 170, 68, 280)
+    ];
+    const flightRoute = new THREE.CatmullRomCurve3(routePoints, true, 'catmullrom', 0.5);
+    const routeLength = flightRoute.getLength();
+    const mapSamplePoints = flightRoute.getPoints(90);
+
+    // =========================================================================
+    // 7. CABINA DE LUJO "FLUIR RD · VIP EDITION" + 8 BRAZOS + 16 ROTORES
+    // =========================================================================
+    const rotorGroups = [];
+    const rotorBlurShaders = [];
+    const navStrobeMats = [];
+
+    const carbonTex = createCarbonTexture();
+    const quiltedTex = createQuiltedLeatherTexture();
+
+    const whiteGlossMat = new THREE.MeshPhysicalMaterial({
+      color: 0xf8fafc,
+      roughness: 0.16,
+      metalness: 0.14,
+      clearcoat: 0.85,
+      clearcoatRoughness: 0.12
+    });
+    const quiltedLeatherMat = new THREE.MeshStandardMaterial({
+      map: quiltedTex,
+      roughness: 0.58,
+      metalness: 0.04
+    });
+    const lightGrayMat = new THREE.MeshStandardMaterial({
+      color: 0xcbd5e1,
+      roughness: 0.5,
+      metalness: 0.14
+    });
+    const darkTrimMat = new THREE.MeshStandardMaterial({
+      color: 0x334155,
+      roughness: 0.42,
+      metalness: 0.35
+    });
+    const carbonMat = new THREE.MeshStandardMaterial({
+      map: carbonTex,
+      roughness: 0.28,
+      metalness: 0.55
+    });
+    const goldAccentMat = new THREE.MeshStandardMaterial({
+      color: 0xf5c451,
+      roughness: 0.24,
+      metalness: 0.88
+    });
+    const beltMat = new THREE.MeshStandardMaterial({
+      color: 0x1f2937,
+      roughness: 0.85,
+      metalness: 0.05
+    });
+    const chromeMat = new THREE.MeshStandardMaterial({
+      color: 0xe2e8f0,
+      roughness: 0.14,
+      metalness: 0.94
+    });
+    const ledBlueMat = new THREE.MeshStandardMaterial({
+      color: 0x67e8f9,
+      emissive: 0x00c8ff,
+      emissiveIntensity: ATMOSPHERES.day.ledStripIntensity,
+      roughness: 0.2
+    });
+    const ledGoldMat = new THREE.MeshStandardMaterial({
+      color: 0xfde68a,
+      emissive: 0xf5c451,
+      emissiveIntensity: 1.5,
+      roughness: 0.2
+    });
+
+    function createEmblemTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 96;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#0c1522';
+      ctx.fillRect(0, 0, 512, 96);
+      ctx.strokeStyle = 'rgba(245, 196, 81, 0.7)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(4, 4, 504, 88);
+      ctx.fillStyle = '#f5c451';
+      ctx.font = 'bold 42px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('FLUIR · VIP 01', 256, 50);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function buildCabin() {
+      const cabin = new THREE.Group();
+
+      // Suelo minimalista con inserto oscuro (cota bajada ligeramente para holgura de calzado)
+      const floor = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.08, 1.92), lightGrayMat);
+      floor.position.set(0, -0.60, -0.18);
+      floor.receiveShadow = true;
+      cabin.add(floor);
+
+      const floorCarpet = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.015, 1.42), new THREE.MeshStandardMaterial({
+        color: 0x64748b,
+        roughness: 0.92
+      }));
+      floorCarpet.position.set(0, -0.555, -0.14);
+      floorCarpet.receiveShadow = true;
+      cabin.add(floorCarpet);
+
+      // Faldones laterales bajos esculpidos con acento dorado VIP y LED cian
+      for (const side of [-1, 1]) {
+        const sillCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(side * 0.66, -0.34, -0.92),
+          new THREE.Vector3(side * 0.74, -0.28, -0.42),
+          new THREE.Vector3(side * 0.75, -0.27, 0.18),
+          new THREE.Vector3(side * 0.66, -0.22, 0.58)
+        ]);
+        const sillMesh = new THREE.Mesh(new THREE.TubeGeometry(sillCurve, 22, 0.056, 10, false), whiteGlossMat);
+        sillMesh.castShadow = true;
+        sillMesh.receiveShadow = true;
+        cabin.add(sillMesh);
+
+        const lowerWall = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.25, 1.5), quiltedLeatherMat);
+        lowerWall.position.set(side * 0.72, -0.41, -0.12);
+        lowerWall.receiveShadow = true;
+        cabin.add(lowerWall);
+
+        const ledCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(side * 0.63, -0.36, -0.82),
+          new THREE.Vector3(side * 0.68, -0.32, -0.25),
+          new THREE.Vector3(side * 0.68, -0.31, 0.34)
+        ]);
+        cabin.add(new THREE.Mesh(new THREE.TubeGeometry(ledCurve, 18, 0.008, 6, false), ledBlueMat));
+      }
+
+      // Salpicadero frontal minimalista curvo + fibra de carbono + placa iluminada FLUIR · VIP 01
+      const dashCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.68, -0.33, -0.90),
+        new THREE.Vector3(-0.36, -0.27, -1.08),
+        new THREE.Vector3(0.0, -0.25, -1.14),
+        new THREE.Vector3(0.36, -0.27, -1.08),
+        new THREE.Vector3(0.68, -0.33, -0.90)
+      ]);
+      const dashUpper = new THREE.Mesh(new THREE.TubeGeometry(dashCurve, 28, 0.078, 12, false), whiteGlossMat);
+      dashUpper.castShadow = true;
+      dashUpper.receiveShadow = true;
+      cabin.add(dashUpper);
+
+      // Falda curva frontal compacta oculta tras el salpicadero (sin bordes junto a las rodillas)
+      const dashCarbon = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.72, 0.66, 0.26, 22, 1, true, Math.PI * 0.78, Math.PI * 0.44),
+        new THREE.MeshStandardMaterial({ map: carbonTex, roughness: 0.35, metalness: 0.45, side: THREE.DoubleSide })
+      );
+      dashCarbon.position.set(0, -0.44, -0.58);
+      dashCarbon.rotation.y = Math.PI;
+      cabin.add(dashCarbon);
+
+      const dashLedCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.61, -0.24, -0.90),
+        new THREE.Vector3(-0.30, -0.19, -1.03),
+        new THREE.Vector3(0.0, -0.175, -1.08),
+        new THREE.Vector3(0.30, -0.19, -1.03),
+        new THREE.Vector3(0.61, -0.24, -0.90)
+      ]);
+      cabin.add(new THREE.Mesh(new THREE.TubeGeometry(dashLedCurve, 24, 0.007, 6, false), ledBlueMat));
+
+      // Placa ejecutiva FLUIR · VIP 01 en el salpicadero frontal derecho
+      const emblem = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.24, 0.045),
+        new THREE.MeshBasicMaterial({ map: createEmblemTexture() })
+      );
+      emblem.position.set(0.32, -0.21, -0.97);
+      emblem.rotation.set(-0.38, -0.26, 0);
+      cabin.add(emblem);
+
+      // Mamparo trasero blanco acolchado
+      const rearWall = new THREE.Mesh(new THREE.BoxGeometry(1.44, 1.38, 0.09), quiltedLeatherMat);
+      rearWall.position.set(0, 0.16, 0.68);
+      rearWall.receiveShadow = true;
+      cabin.add(rearWall);
+
+      const rearArchCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.66, -0.22, 0.58),
+        new THREE.Vector3(-0.64, 0.42, 0.60),
+        new THREE.Vector3(-0.46, 0.90, 0.54),
+        new THREE.Vector3(0.0, 0.98, 0.48),
+        new THREE.Vector3(0.46, 0.90, 0.54),
+        new THREE.Vector3(0.64, 0.42, 0.60),
+        new THREE.Vector3(0.66, -0.22, 0.58)
+      ]);
+      cabin.add(new THREE.Mesh(new THREE.TubeGeometry(rearArchCurve, 30, 0.042, 10, false), whiteGlossMat));
+
+      // Pilares aerodinámicos delgados blancos con sutil junta oscura exterior
+      for (const side of [-1, 1]) {
+        const pillarACurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(side * 0.67, -0.32, -0.92),
+          new THREE.Vector3(side * 0.69, 0.18, -0.78),
+          new THREE.Vector3(side * 0.58, 0.66, -0.50),
+          new THREE.Vector3(side * 0.46, 0.92, -0.18),
+          new THREE.Vector3(side * 0.46, 0.96, 0.46)
+        ]);
+        const pillarA = new THREE.Mesh(new THREE.TubeGeometry(pillarACurve, 26, 0.022, 10, false), whiteGlossMat);
+        pillarA.castShadow = true;
+        cabin.add(pillarA);
+
+        const pillarAGasket = new THREE.Mesh(new THREE.TubeGeometry(pillarACurve, 22, 0.011, 8, false), darkTrimMat);
+        pillarAGasket.position.x += side * 0.016;
+        pillarAGasket.position.z -= 0.012;
+        cabin.add(pillarAGasket);
+
+        const pillarBCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(side * 0.72, -0.25, 0.30),
+          new THREE.Vector3(side * 0.66, 0.36, 0.36),
+          new THREE.Vector3(side * 0.48, 0.92, 0.40)
+        ]);
+        cabin.add(new THREE.Mesh(new THREE.TubeGeometry(pillarBCurve, 18, 0.026, 10, false), whiteGlossMat));
+      }
+
+      // Arco de techo + visera superior ahumada + LED ambiental
+      const roofFrontCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.46, 0.92, -0.18),
+        new THREE.Vector3(-0.24, 0.99, -0.34),
+        new THREE.Vector3(0.0, 1.01, -0.38),
+        new THREE.Vector3(0.24, 0.99, -0.34),
+        new THREE.Vector3(0.46, 0.92, -0.18)
+      ]);
+      cabin.add(new THREE.Mesh(new THREE.TubeGeometry(roofFrontCurve, 22, 0.032, 10, false), whiteGlossMat));
+
+      const roofLed = new THREE.Mesh(new THREE.TubeGeometry(roofFrontCurve, 20, 0.008, 6, false), ledBlueMat);
+      roofLed.position.y -= 0.032;
+      cabin.add(roofLed);
+
+      const roofPanel = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.038, 0.64), whiteGlossMat);
+      roofPanel.position.set(0, 0.97, 0.24);
+      roofPanel.castShadow = true;
+      cabin.add(roofPanel);
+
+      // Parabrisas panorámico sutil con reflejo PBR del cielo caribeño
+      const glassMat = new THREE.MeshPhysicalMaterial({
+        color: 0xdff6ff,
+        transparent: true,
+        opacity: 0.072,
+        roughness: 0.05,
+        metalness: 0.08,
+        clearcoat: 1.0,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      });
+      const canopyGeo = new THREE.SphereGeometry(0.84, 30, 18, 0, Math.PI * 2, 0, Math.PI * 0.56);
+      const canopy = new THREE.Mesh(canopyGeo, glassMat);
+      canopy.scale.set(0.88, 1.18, 1.48);
+      canopy.position.set(0, -0.02, -0.06);
+      canopy.renderOrder = 2;
+      cabin.add(canopy);
+
+      // Consola central ejecutiva (fibra de carbono, posavasos LED, smartphone app Fluir)
+      const consoleBody = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.34, 1.04), whiteGlossMat);
+      consoleBody.position.set(0, -0.35, -0.26);
+      consoleBody.castShadow = true;
+      consoleBody.receiveShadow = true;
+      cabin.add(consoleBody);
+
+      const consoleTop = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.036, 0.94), carbonMat);
+      consoleTop.position.set(0, -0.17, -0.24);
+      cabin.add(consoleTop);
+
+      for (const side of [-1, 1]) {
+        const cLed = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.008, 0.90), ledBlueMat);
+        cLed.position.set(side * 0.105, -0.185, -0.24);
+        cabin.add(cLed);
+        const trimGold = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.006, 0.90), goldAccentMat);
+        trimGold.position.set(side * 0.105, -0.20, -0.24);
+        cabin.add(trimGold);
+      }
+
+      // Dos posavasos iluminados con halo dorado champán
+      for (const zCup of [-0.02, -0.16]) {
+        const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.032, 0.02, 20), darkTrimMat);
+        cup.position.set(0, -0.148, zCup);
+        cabin.add(cup);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.037, 0.003, 8, 24), ledGoldMat);
+        ring.rotation.x = Math.PI / 2;
+        ring.position.set(0, -0.14, zCup);
+        cabin.add(ring);
+      }
+
+      // Smartphone en base de carga inalámbrica con la app Fluir ($100 USD)
+      const phoneGroup = new THREE.Group();
+      phoneGroup.position.set(0.01, -0.132, -0.34);
+      phoneGroup.rotation.set(-Math.PI / 2 + 0.18, 0.12, 0);
+      phoneGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.144, 0.009), carbonMat));
+      const phoneScreen = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.066, 0.136),
+        new THREE.MeshBasicMaterial({ map: createPhoneScreenTexture(), toneMapped: false })
+      );
+      phoneScreen.position.z = 0.0052;
+      phoneGroup.add(phoneScreen);
+      cabin.add(phoneGroup);
+
+      // Pedestal flotante metálico curvo que se une limpiamente detrás de la tablet
+      const armCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, -0.18, -0.54),
+        new THREE.Vector3(0, -0.03, -0.66),
+        new THREE.Vector3(0, 0.14, -0.62)
+      ]);
+      cabin.add(new THREE.Mesh(new THREE.TubeGeometry(armCurve, 14, 0.015, 10, false), chromeMat));
+
+      // Dos asientos deportivos ergonómicos esculpidos (curva S biselada sin bloques cúbicos)
+      function createSportSeat(xPos, isOccupied = false) {
+        const seat = new THREE.Group();
+        seat.position.set(xPos, -0.52, 0.25);
+
+        // Perfil lateral anatómico en curva S para el cojín y respaldo (extruido con bisel suave)
+        const seatProfile = new THREE.Shape();
+        seatProfile.moveTo(-0.22, 0.14);
+        seatProfile.quadraticCurveTo(-0.02, 0.11, 0.18, 0.13);
+        seatProfile.quadraticCurveTo(0.24, 0.14, 0.26, 0.22);
+        seatProfile.quadraticCurveTo(0.27, 0.44, 0.31, 0.68);
+        seatProfile.quadraticCurveTo(0.32, 0.77, 0.25, 0.79);
+        seatProfile.quadraticCurveTo(0.19, 0.78, 0.18, 0.70);
+        seatProfile.quadraticCurveTo(0.17, 0.44, 0.14, 0.24);
+        seatProfile.quadraticCurveTo(0.12, 0.19, 0.02, 0.19);
+        seatProfile.quadraticCurveTo(-0.14, 0.20, -0.21, 0.22);
+        seatProfile.quadraticCurveTo(-0.25, 0.21, -0.22, 0.14);
+
+        const coreGeo = new THREE.ExtrudeGeometry(seatProfile, {
+          depth: 0.30,
+          bevelEnabled: true,
+          bevelThickness: 0.036,
+          bevelSize: 0.028,
+          bevelSegments: 6,
+          curveSegments: 16
+        });
+        coreGeo.translate(0, 0, -0.15);
+        // Rotar para que el frente del asiento apunte hacia -Z y el ancho quede en X
+        coreGeo.rotateY(-Math.PI / 2);
+
+        const seatCore = new THREE.Mesh(coreGeo, quiltedLeatherMat);
+        seatCore.castShadow = true;
+        seatCore.receiveShadow = true;
+        seat.add(seatCore);
+
+        // Carcasa trasera aerodinámica blanca perlada
+        const shellProfile = new THREE.Shape();
+        shellProfile.moveTo(0.18, 0.12);
+        shellProfile.quadraticCurveTo(0.26, 0.13, 0.29, 0.22);
+        shellProfile.quadraticCurveTo(0.31, 0.46, 0.35, 0.72);
+        shellProfile.quadraticCurveTo(0.35, 0.80, 0.28, 0.81);
+        shellProfile.lineTo(0.26, 0.76);
+        shellProfile.quadraticCurveTo(0.28, 0.48, 0.25, 0.22);
+        shellProfile.quadraticCurveTo(0.23, 0.16, 0.17, 0.15);
+        shellProfile.closePath();
+        const shellGeo = new THREE.ExtrudeGeometry(shellProfile, {
+          depth: 0.34,
+          bevelEnabled: true,
+          bevelThickness: 0.028,
+          bevelSize: 0.018,
+          bevelSegments: 5
+        });
+        shellGeo.translate(0, 0, -0.17);
+        shellGeo.rotateY(-Math.PI / 2);
+        const seatShell = new THREE.Mesh(shellGeo, whiteGlossMat);
+        seatShell.castShadow = true;
+        seat.add(seatShell);
+
+        // Pétalos laterales suaves y envolventes (TubeGeometry curvo)
+        for (const s of [-1, 1]) {
+          const bolsterCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(s * 0.195, 0.22, -0.18),
+            new THREE.Vector3(s * 0.21, 0.23, 0.06),
+            new THREE.Vector3(s * 0.205, 0.34, 0.17),
+            new THREE.Vector3(s * 0.20, 0.56, 0.23),
+            new THREE.Vector3(s * 0.165, 0.74, 0.27)
+          ]);
+          const bolster = new THREE.Mesh(new THREE.TubeGeometry(bolsterCurve, 22, 0.044, 12, false), whiteGlossMat);
+          bolster.castShadow = true;
+          seat.add(bolster);
+        }
+
+        // Reposacabezas integrado ovalado/aerodinámico con acento dorado
+        const headrest = new THREE.Mesh(new THREE.SphereGeometry(0.115, 22, 16), whiteGlossMat);
+        headrest.scale.set(1.05, 0.88, 0.55);
+        headrest.position.set(0, 0.84, 0.29);
+        headrest.rotation.x = -0.18;
+        headrest.castShadow = true;
+        seat.add(headrest);
+
+        const goldTrim = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.008, 10, 28), goldAccentMat);
+        goldTrim.scale.set(1.15, 0.42, 1.0);
+        goldTrim.position.set(0, 0.74, 0.215);
+        goldTrim.rotation.x = -0.22;
+        seat.add(goldTrim);
+
+        // Base / pedestal cilíndrico discreto del asiento al suelo
+        const mount = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 0.12, 18), darkTrimMat);
+        mount.position.set(0, 0.06, 0.04);
+        seat.add(mount);
+
+        // Cinturón visible únicamente en asiento desocupado o con correas sobre el hombro
+        if (!isOccupied) {
+          for (const s of [-1, 1]) {
+            const strapCurve = new THREE.CatmullRomCurve3([
+              new THREE.Vector3(s * 0.08, 0.72, 0.21),
+              new THREE.Vector3(s * 0.095, 0.48, 0.155),
+              new THREE.Vector3(s * 0.08, 0.23, 0.08),
+              new THREE.Vector3(s * 0.03, 0.22, -0.02)
+            ]);
+            seat.add(new THREE.Mesh(new THREE.TubeGeometry(strapCurve, 16, 0.015, 6, false), beltMat));
+          }
+          const buckle = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.022, 16), goldAccentMat);
+          buckle.rotation.x = Math.PI / 2;
+          buckle.position.set(0, 0.225, -0.025);
+          seat.add(buckle);
+        }
+
+        return seat;
+      }
+      cabin.add(createSportSeat(-0.33, true));
+      cabin.add(createSportSeat(0.33, false));
+
+      // 8 Brazos externos blancos con franjas Fluir + 16 rotores coaxiales con motion blur
+      const armAnglesDeg = [24, -24, 68, -68, 112, -112, 156, -156];
+      const bladeGeo = new THREE.BoxGeometry(1.10, 0.012, 0.072);
+      const bladeMatBase = new THREE.MeshStandardMaterial({
+        color: 0x1e293b,
+        roughness: 0.3,
+        metalness: 0.65,
+        transparent: true,
+        opacity: 0.55
+      });
+      const discGeo = new THREE.CircleGeometry(0.57, 48);
+      discGeo.rotateX(-Math.PI / 2);
+
+      // Patines de aterrizaje
+      for (const side of [-1, 1]) {
+        const skid = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 1.9, 10), darkTrimMat);
+        skid.rotation.x = Math.PI / 2;
+        skid.position.set(side * 0.68, -0.78, -0.1);
+        cabin.add(skid);
+        for (const zLeg of [-0.62, 0.38]) {
+          const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.20, 8), darkTrimMat);
+          strut.position.set(side * 0.62, -0.71, zLeg);
+          strut.rotation.z = side * -0.28;
+          cabin.add(strut);
+        }
+      }
+
+      armAnglesDeg.forEach((deg, armIdx) => {
+        const rad = THREE.MathUtils.degToRad(deg);
+        const dirX = Math.sin(rad);
+        const dirZ = -Math.cos(rad);
+
+        // Anclaje en el collar exterior inferior del fuselaje (sin atravesar el salpicadero)
+        const p0 = new THREE.Vector3(dirX * 0.82, -0.46, dirZ * 1.26 - 0.12);
+        const p1 = new THREE.Vector3(dirX * 1.56, -0.26, dirZ * 1.66 - 0.12);
+        const p2 = new THREE.Vector3(dirX * 2.26, -0.02, dirZ * 2.28 - 0.10);
+        const armCurve = new THREE.CatmullRomCurve3([p0, p1, p2]);
+        const armMesh = new THREE.Mesh(new THREE.TubeGeometry(armCurve, 14, 0.056, 10, false), whiteGlossMat);
+        armMesh.castShadow = true;
+        cabin.add(armMesh);
+
+        // Góndola coaxial con livery cian + dorado champán Fluir RD
+        const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.098, 0.112, 0.24, 18), whiteGlossMat);
+        pod.position.copy(p2);
+        cabin.add(pod);
+        const podBand = new THREE.Mesh(new THREE.CylinderGeometry(0.103, 0.103, 0.036, 18), carbonMat);
+        podBand.position.copy(p2);
+        cabin.add(podBand);
+        const goldRing = new THREE.Mesh(new THREE.TorusGeometry(0.104, 0.008, 8, 22), goldAccentMat);
+        goldRing.rotation.x = Math.PI / 2;
+        goldRing.position.set(p2.x, p2.y + 0.048, p2.z);
+        cabin.add(goldRing);
+
+        // Luz de navegación aeronáutica HDR (activa bloom sutil en Noche Faro)
+        const navCol = dirX > 0 ? new THREE.Color(0.2, 2.2, 0.6) : new THREE.Color(2.4, 0.2, 0.2);
+        const navMat = new THREE.MeshBasicMaterial({ color: navCol });
+        navStrobeMats.push({ mat: navMat, base: navCol.clone(), side: dirX > 0 ? 1 : -1 });
+        const navDot = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 8), navMat);
+        navDot.position.set(p2.x + dirX * 0.115, p2.y, p2.z + dirZ * 0.115);
+        cabin.add(navDot);
+
+        for (const layer of [0, 1]) {
+          const yOff = layer === 0 ? 0.125 : -0.125;
+          const spinDir = ((armIdx + layer) % 2 === 0) ? 1 : -1;
+
+          const rGroup = new THREE.Group();
+          rGroup.position.set(p2.x, p2.y + yOff, p2.z);
+          rGroup.userData = { armIdx, spinDir };
+
+          const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.058, 0.034, 14), carbonMat);
+          rGroup.add(hub);
+          // Spinner aerodinámico cromado superior
+          if (layer === 0) {
+            const spinner = new THREE.Mesh(new THREE.ConeGeometry(0.046, 0.055, 14), chromeMat);
+            spinner.position.y = 0.038;
+            rGroup.add(spinner);
+          }
+
+          const bladeMat = bladeMatBase.clone();
+          rGroup.add(new THREE.Mesh(bladeGeo, bladeMat));
+          rGroup.userData.bladeMat = bladeMat;
+          cabin.add(rGroup);
+          rotorGroups.push(rGroup);
+
+          const blurMat = new THREE.ShaderMaterial({
+            transparent: true,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+            uniforms: {
+              uAngle: { value: rand() * Math.PI * 2 },
+              uThrust: { value: 0.55 },
+              uSpinDir: { value: spinDir },
+              uTint: { value: new THREE.Color(layer === 0 ? 0xe0f2fe : 0xbae6fd) }
+            },
+            vertexShader: /* glsl */ `
+              varying vec2 vUv;
+              void main() {
+                vUv = uv;
+                gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+              }
+            `,
+            fragmentShader: /* glsl */ `
+              uniform float uAngle;
+              uniform float uThrust;
+              uniform float uSpinDir;
+              uniform vec3 uTint;
+              varying vec2 vUv;
+
+              void main() {
+                vec2 p = vUv * 2.0 - 1.0;
+                float r = length(p);
+                if (r > 1.0 || r < 0.09) discard;
+
+                float a = atan(p.y, p.x) + uAngle * uSpinDir;
+                float streak = pow(abs(cos(a)), 2.2 - 1.1 * uThrust);
+                float softRing = smoothstep(0.10, 0.25, r) * (1.0 - smoothstep(0.84, 1.0, r));
+                float tipRing = smoothstep(0.84, 0.94, r) * (1.0 - smoothstep(0.95, 1.0, r));
+
+                float alpha = softRing * (0.12 + streak * (0.28 + 0.16 * uThrust)) + tipRing * (0.26 * uThrust);
+                alpha *= clamp(0.16 + uThrust * 0.92, 0.0, 0.85);
+
+                vec3 col = mix(vec3(0.08, 0.13, 0.20), uTint, 0.56 + tipRing * 0.44);
+                gl_FragColor = vec4(col, alpha);
+              }
+            `
+          });
+          const blurDisc = new THREE.Mesh(discGeo, blurMat);
+          blurDisc.position.set(p2.x, p2.y + yOff, p2.z);
+          blurDisc.renderOrder = 3;
+          cabin.add(blurDisc);
+          rotorBlurShaders.push({ mat: blurMat, armIdx, spinDir });
+        }
+      });
+
+      return cabin;
+    }
+    droneGroup.add(buildCabin());
+
+    // =========================================================================
+    // 7B. OFICIAL DE VUELO / COPILOTO 3D REALISTA (CC0 / THREE.JS MICHELLE.GLB)
+    // =========================================================================
+    const PILOT_GLB_URL = 'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/Michelle.glb';
+    const pilotState = {
+      loaded: false,
+      isFallback: false,
+      root: null,
+      bones: {},
+      baseQuats: {},
+      headYaw: 0,
+      headPitch: 0,
+      tabletLookTimer: 0,
+      armCheck: 0,
+      nextGlanceAt: 4.5,
+      glanceTargetYaw: 0.0
+    };
+
+    const _qTmp = new THREE.Quaternion();
+    const _axisX = new THREE.Vector3(1, 0, 0);
+    const _axisY = new THREE.Vector3(0, 1, 0);
+    const _axisZ = new THREE.Vector3(0, 0, 1);
+
+    function sanitizeBoneName(name) {
+      return (name || '').replace(/[:.\s]/g, '');
+    }
+
+    function applyBoneOffsets(name, rotations) {
+      const key = sanitizeBoneName(name);
+      const bone = pilotState.bones[key];
+      const base = pilotState.baseQuats[key];
+      if (!bone || !base) return;
+      bone.quaternion.copy(base);
+      for (const [axis, angle] of rotations) {
+        _qTmp.setFromAxisAngle(axis, angle);
+        bone.quaternion.multiply(_qTmp);
+      }
+    }
+
+    function createPilotBadgeTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#09192b';
+      ctx.fillRect(0, 0, 256, 128);
+      ctx.strokeStyle = '#f5c451';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(4, 4, 248, 120);
+      ctx.fillStyle = '#f5c451';
+      ctx.font = 'bold 34px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('FLUIR RD', 128, 52);
+      ctx.fillStyle = '#67e8f9';
+      ctx.font = 'bold 22px "Segoe UI", sans-serif';
+      ctx.fillText('VIP CREW · 01', 128, 92);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function buildAviationHeadset(scaleToMeters = false) {
+      // Escala en cm dentro de mixamorig:Head (Character tiene scale 0.01)
+      const s = scaleToMeters ? 0.01 : 1.0;
+      const hs = new THREE.Group();
+
+      const bandMat = new THREE.MeshStandardMaterial({ color: 0x161f2c, roughness: 0.35, metalness: 0.65 });
+      const cupMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.32, metalness: 0.72 });
+      const cushionMat = new THREE.MeshStandardMaterial({ color: 0x263142, roughness: 0.78 });
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xf5c451, roughness: 0.22, metalness: 0.88 });
+      const micLedMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.2, 1.8, 2.2) });
+
+      // Diadema superior curva
+      const bandCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-9.0 * s, 7.6 * s, -0.6 * s),
+        new THREE.Vector3(-8.4 * s, 16.5 * s, -1.2 * s),
+        new THREE.Vector3(0.0, 20.4 * s, -1.4 * s),
+        new THREE.Vector3(8.4 * s, 16.5 * s, -1.2 * s),
+        new THREE.Vector3(9.0 * s, 7.6 * s, -0.6 * s)
+      ]);
+      hs.add(new THREE.Mesh(new THREE.TubeGeometry(bandCurve, 22, 1.05 * s, 10, false), bandMat));
+
+      // Dos copas circumaurales en carbono y aro dorado champán
+      for (const side of [-1, 1]) {
+        const cup = new THREE.Mesh(new THREE.CylinderGeometry(3.8 * s, 3.6 * s, 2.6 * s, 18), cupMat);
+        cup.rotation.z = Math.PI / 2;
+        cup.position.set(side * 9.0 * s, 7.6 * s, -0.6 * s);
+        hs.add(cup);
+
+        const pad = new THREE.Mesh(new THREE.TorusGeometry(3.2 * s, 0.9 * s, 10, 20), cushionMat);
+        pad.rotation.y = Math.PI / 2;
+        pad.position.set(side * 7.8 * s, 7.6 * s, -0.6 * s);
+        hs.add(pad);
+
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(3.3 * s, 0.35 * s, 8, 22), goldMat);
+        ring.rotation.y = Math.PI / 2;
+        ring.position.set(side * 10.35 * s, 7.6 * s, -0.6 * s);
+        hs.add(ring);
+      }
+
+      // Micrófono flexible desde copa derecha hacia la boca con micro-LED cian
+      const boomCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(9.4 * s, 6.2 * s, 0.2 * s),
+        new THREE.Vector3(9.2 * s, 2.4 * s, 6.2 * s),
+        new THREE.Vector3(3.6 * s, 1.9 * s, 9.6 * s)
+      ]);
+      hs.add(new THREE.Mesh(new THREE.TubeGeometry(boomCurve, 14, 0.42 * s, 8, false), bandMat));
+
+      const micTip = new THREE.Mesh(new THREE.SphereGeometry(0.95 * s, 12, 10), cushionMat);
+      micTip.scale.set(1.3, 0.95, 0.95);
+      micTip.position.set(3.2 * s, 1.9 * s, 9.8 * s);
+      hs.add(micTip);
+
+      const led = new THREE.Mesh(new THREE.SphereGeometry(0.28 * s, 8, 8), micLedMat);
+      led.position.set(2.2 * s, 2.0 * s, 10.1 * s);
+      hs.add(led);
+
+      return hs;
+    }
+
+    function applySeatedPose(tSec = 0) {
+      const breath = Math.sin(tSec * 2.05) * 0.014;
+      const swayRoll = clamp(sim.roll * 0.38, -0.05, 0.05);
+      const swayPitch = clamp(sim.pitch * 0.25, -0.03, 0.03);
+
+      // Torso reclinado apoyado suavemente sobre el respaldo curvo blanco
+      applyBoneOffsets('mixamorig:Spine', [[_axisX, -0.24 + swayPitch * 0.5], [_axisZ, swayRoll * 0.5]]);
+      applyBoneOffsets('mixamorig:Spine1', [[_axisX, -0.08 + breath], [_axisZ, swayRoll * 0.5]]);
+      applyBoneOffsets('mixamorig:Spine2', [[_axisX, -0.02 + breath * 1.1]]);
+
+      // Cabeza y cuello mirando hacia el horizonte / tablet / pasajero derecho
+      applyBoneOffsets('mixamorig:Neck', [
+        [_axisX, 0.18 + pilotState.headPitch * 0.35],
+        [_axisY, pilotState.headYaw * 0.35]
+      ]);
+      applyBoneOffsets('mixamorig:Head', [
+        [_axisX, 0.08 + pilotState.headPitch * 0.65 - swayPitch * 0.4],
+        [_axisY, pilotState.headYaw * 0.65]
+      ]);
+
+      // Piernas sentadas con naturalidad (muslos horizontales hacia adelante, rodillas dobladas hacia el piso)
+      applyBoneOffsets('mixamorig:LeftUpLeg', [[_axisX, 1.50], [_axisZ, 0.06]]);
+      applyBoneOffsets('mixamorig:RightUpLeg', [[_axisX, 1.50], [_axisZ, -0.06]]);
+      applyBoneOffsets('mixamorig:LeftLeg', [[_axisX, -1.25]]);
+      applyBoneOffsets('mixamorig:RightLeg', [[_axisX, -1.25]]);
+      applyBoneOffsets('mixamorig:LeftFoot', [[_axisX, -0.22]]);
+      applyBoneOffsets('mixamorig:RightFoot', [[_axisX, -0.22]]);
+
+      // Brazos simétricos relajados junto al torso con manos descansando naturalmente sobre los muslos
+      const liftR = pilotState.armCheck;
+      applyBoneOffsets('mixamorig:LeftShoulder', [[_axisZ, breath * 0.5]]);
+      applyBoneOffsets('mixamorig:RightShoulder', [[_axisZ, -breath * 0.5]]);
+      applyBoneOffsets('mixamorig:LeftArm', [[_axisX, 1.44], [_axisZ, 0.16], [_axisY, 0.22]]);
+      applyBoneOffsets('mixamorig:LeftForeArm', [[_axisZ, 1.12], [_axisX, 0.22]]);
+      applyBoneOffsets('mixamorig:RightArm', [[_axisX, 1.44 - liftR * 0.18], [_axisZ, -0.16 + liftR * 0.08], [_axisY, -0.22 - liftR * 0.12]]);
+      applyBoneOffsets('mixamorig:RightForeArm', [[_axisZ, -1.12 + liftR * 0.14], [_axisX, 0.22]]);
+
+      // Curvatura natural relajada de dedos
+      const fingers = ['Index', 'Middle', 'Ring', 'Pinky'];
+      for (const side of ['Left', 'Right']) {
+        for (const f of fingers) {
+          for (let j = 1; j <= 3; j++) {
+            applyBoneOffsets(`mixamorig:${side}Hand${f}${j}`, [[_axisX, 0.38]]);
+          }
+        }
+      }
+    }
+
+    function buildOrganicFallbackPilot() {
+      // Fallback 100% orgánico sin cajas si no hubiera red hacia el CDN del GLB
+      const g = new THREE.Group();
+      g.position.set(-0.33, -0.24, 0.25);
+
+      const suitMat = new THREE.MeshStandardMaterial({ color: 0x1e2d40, roughness: 0.62, metalness: 0.08 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xd9a984, roughness: 0.55 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: 0x241914, roughness: 0.72 });
+
+      const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.115, 0.28, 12, 20), suitMat);
+      torso.position.set(0, 0.16, 0.02);
+      torso.rotation.x = -0.18;
+      g.add(torso);
+
+      const headGroupFallback = new THREE.Group();
+      headGroupFallback.position.set(0, 0.44, 0.06);
+      headGroupFallback.add(new THREE.Mesh(new THREE.SphereGeometry(0.095, 22, 18), skinMat));
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.10, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
+      hair.position.set(0, 0.015, 0.01);
+      hair.rotation.x = 0.22;
+      headGroupFallback.add(hair);
+      const hs = buildAviationHeadset(true);
+      hs.position.set(0, -0.075, 0);
+      headGroupFallback.add(hs);
+      g.add(headGroupFallback);
+
+      for (const s of [-1, 1]) {
+        const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.056, 0.26, 8, 14), suitMat);
+        leg.rotation.x = Math.PI / 2 - 0.1;
+        leg.position.set(s * 0.075, -0.04, -0.16);
+        g.add(leg);
+        const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.036, 0.22, 8, 14), suitMat);
+        arm.rotation.set(1.0, 0, s * -0.18);
+        arm.position.set(s * 0.15, 0.12, -0.08);
+        g.add(arm);
+      }
+
+      pilotState.root = g;
+      pilotState.isFallback = true;
+      pilotState.fallbackHead = headGroupFallback;
+      droneGroup.add(g);
+    }
+
+    const gltfLoader = new GLTFLoader();
+    gltfLoader.load(
+      PILOT_GLB_URL,
+      (gltf) => {
+        const model = gltf.scene;
+        model.scale.setScalar(0.90);
+        model.rotation.y = Math.PI; // Mirando hacia -Z (el frente de la cabina)
+        model.position.set(-0.33, -1.13, 0.31);
+
+        model.traverse((obj) => {
+          if (obj.isMesh || obj.isSkinnedMesh) {
+            obj.castShadow = true;
+            obj.receiveShadow = true;
+            obj.frustumCulled = false; // Evita culling incorrecto tras rotar huesos proceduralmente
+            if (obj.material) {
+              const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+              for (const m of mats) {
+                m.envMapIntensity = 0.65;
+                if (m.roughness !== undefined && m.roughness < 0.42) m.roughness = 0.52;
+                m.needsUpdate = true;
+              }
+            }
+          }
+          if (obj.isBone) {
+            const cleanName = sanitizeBoneName(obj.name);
+            pilotState.bones[cleanName] = obj;
+            pilotState.baseQuats[cleanName] = obj.quaternion.clone();
+          }
+        });
+
+        // Anclar micrófono flexible de aviación ejecutiva con LED cian (sin tapar los auriculares propios de Michelle)
+        const headBone = pilotState.bones['mixamorigHead'];
+        if (headBone) {
+          const micGroup = new THREE.Group();
+          const boomMat = new THREE.MeshStandardMaterial({ color: 0x161f2c, roughness: 0.35, metalness: 0.72 });
+          const foamMat = new THREE.MeshStandardMaterial({ color: 0x263142, roughness: 0.85 });
+          const micLedMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.2, 2.0, 2.4) });
+          const boomCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(-9.4, 7.6, -0.4),
+            new THREE.Vector3(-9.8, 3.6, 5.2),
+            new THREE.Vector3(-3.6, 2.4, 10.6)
+          ]);
+          micGroup.add(new THREE.Mesh(new THREE.TubeGeometry(boomCurve, 14, 0.42, 8, false), boomMat));
+          const tip = new THREE.Mesh(new THREE.SphereGeometry(0.92, 12, 10), foamMat);
+          tip.scale.set(1.3, 0.9, 0.9);
+          tip.position.set(-3.2, 2.4, 10.8);
+          micGroup.add(tip);
+          const led = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 8), micLedMat);
+          led.position.set(-2.1, 2.5, 11.1);
+          micGroup.add(led);
+          headBone.add(micGroup);
+        }
+
+        // Anclar discreta credencial VIP CREW sobre el pecho
+        const spine2Bone = pilotState.bones['mixamorigSpine2'];
+        if (spine2Bone) {
+          const badge = new THREE.Mesh(
+            new THREE.PlaneGeometry(5.6, 2.8),
+            new THREE.MeshBasicMaterial({ map: createPilotBadgeTexture(), side: THREE.DoubleSide })
+          );
+          badge.position.set(-5.0, 5.8, 10.4);
+          badge.rotation.set(-0.18, 0.14, 0.04);
+          spine2Bone.add(badge);
+        }
+
+        droneGroup.add(model);
+        pilotState.root = model;
+        pilotState.loaded = true;
+        applySeatedPose(0);
+      },
+      undefined,
+      (err) => {
+        console.warn('No se pudo cargar Michelle.glb desde CDN, activando piloto orgánico fallback:', err);
+        buildOrganicFallbackPilot();
+      }
+    );
+
+    function updateCoPilot(dt, tSec) {
+      if (pilotState.tabletLookTimer > 0) pilotState.tabletLookTimer = Math.max(0, pilotState.tabletLookTimer - dt);
+
+      let desiredYaw = 0;
+      let desiredPitch = -0.04;
+
+      if (pilotState.tabletLookTimer > 0) {
+        // Supervisa la tablet central Fluir OS al cambiar de fase de vuelo
+        desiredYaw = -0.52;
+        desiredPitch = 0.24;
+      } else if (look.yaw > 0.52) {
+        // Reacción viva: cuando el pasajero derecho la mira, gira suavemente la cabeza y asiente
+        desiredYaw = -1.08;
+        desiredPitch = -0.04 + Math.sin(tSec * 2.2) * 0.03;
+      } else {
+        // Ciclo natural: horizonte -> tablet -> ventana del Malecón
+        if (tSec >= pilotState.nextGlanceAt) {
+          pilotState.nextGlanceAt = tSec + 4.2 + (Math.sin(tSec * 1.7) * 1.5);
+          const pick = Math.sin(tSec * 0.61);
+          pilotState.glanceTargetYaw = pick > 0.35 ? 0.34 : pick < -0.35 ? -0.45 : 0.0;
+        }
+        desiredYaw = pilotState.glanceTargetYaw;
+        desiredPitch = desiredYaw < -0.2 ? 0.16 : -0.03;
+      }
+
+      pilotState.headYaw = damp(pilotState.headYaw, desiredYaw, 3.8, dt);
+      pilotState.headPitch = damp(pilotState.headPitch, desiredPitch, 3.8, dt);
+      pilotState.armCheck = damp(pilotState.armCheck, pilotState.tabletLookTimer > 0.3 ? 1.0 : 0.0, 4.5, dt);
+
+      if (pilotState.loaded) {
+        applySeatedPose(tSec);
+      } else if (pilotState.isFallback && pilotState.fallbackHead) {
+        pilotState.fallbackHead.rotation.y = -pilotState.headYaw;
+        pilotState.fallbackHead.rotation.x = pilotState.headPitch;
+      }
+    }
+
+    // =========================================================================
+    // 8. TABLET / HUD CENTRAL "FLUIR OS" (CANVASTEXTURE + RAYCASTER)
+    // =========================================================================
+    const TABLET_W = 1024;
+    const TABLET_H = 640;
+    const tabletCanvas = document.createElement('canvas');
+    tabletCanvas.width = TABLET_W;
+    tabletCanvas.height = TABLET_H;
+    const tCtx = tabletCanvas.getContext('2d');
+
+    const tabletTex = new THREE.CanvasTexture(tabletCanvas);
+    tabletTex.colorSpace = THREE.SRGBColorSpace;
+    tabletTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+
+    const tabletMount = new THREE.Group();
+    tabletMount.position.set(0.0, 0.17, -0.58);
+    tabletMount.rotation.set(-0.22, 0.15, 0);
+    droneGroup.add(tabletMount);
+
+    tabletMount.add(new THREE.Mesh(new THREE.BoxGeometry(0.452, 0.292, 0.015), carbonMat));
+    const ledFrame = new THREE.Mesh(new THREE.BoxGeometry(0.458, 0.298, 0.006), ledBlueMat);
+    ledFrame.position.z = -0.006;
+    tabletMount.add(ledFrame);
+
+    // Tono ligeramente suavizado (0.94) para que el bloom selectivo nunca difumine las letras
+    const tabletScreenMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.426, 0.266),
+      new THREE.MeshBasicMaterial({ map: tabletTex, color: 0xeaf4ff, toneMapped: false })
+    );
+    tabletScreenMesh.position.z = 0.0084;
+    tabletMount.add(tabletScreenMesh);
+
+    const TABLET_BUTTONS = [
+      { id: 'TAKEOFF', label: 'DESPEGUE', sub: 'VERTICAL', x: 28, y: 530, w: 230, h: 82 },
+      { id: 'CRUISE', label: 'CRUCERO', sub: 'COSTERO', x: 274, y: 530, w: 230, h: 82 },
+      { id: 'HOVER', label: 'MODO', sub: 'ESTACIONARIO', x: 520, y: 530, w: 230, h: 82 },
+      { id: 'LAND', label: 'ATERRIZAJE', sub: 'VERTIPUERTO', x: 766, y: 530, w: 230, h: 82 }
+    ];
+
+    let hoveredButtonId = null;
+    let clickFlashTimer = 0;
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function worldToMap(x, z) {
+      const mx = clamp(32 + ((x + 560) / 1180) * 528, 38, 554);
+      const my = clamp(108 + ((360 - z) / 2700) * 398, 114, 500);
+      return [mx, my];
+    }
+
+    function drawTabletHUD(state, nowSec) {
+      const ctx = tCtx;
+      ctx.clearRect(0, 0, TABLET_W, TABLET_H);
+
+      const bgGrad = ctx.createLinearGradient(0, 0, TABLET_W, TABLET_H);
+      bgGrad.addColorStop(0, '#05101d');
+      bgGrad.addColorStop(1, '#091f34');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, TABLET_W, TABLET_H);
+
+      // Cabecera ejecutiva Fluir RD
+      ctx.fillStyle = 'rgba(14, 165, 233, 0.14)';
+      ctx.fillRect(0, 0, TABLET_W, 84);
+      ctx.strokeStyle = 'rgba(245, 196, 81, 0.42)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 84);
+      ctx.lineTo(TABLET_W, 84);
+      ctx.stroke();
+
+      const pAlpha = 0.55 + 0.45 * Math.sin(nowSec * 4.5);
+      ctx.fillStyle = `rgba(34, 211, 238, ${pAlpha})`;
+      ctx.beginPath();
+      ctx.arc(42, 42, 9, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#f0f9ff';
+      ctx.font = 'bold 26px "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('AUTONOMOUS FLIGHT - FLUIR RD', 64, 30);
+
+      ctx.fillStyle = '#fde68a';
+      ctx.font = '700 16px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText('C2 SATELITAL · IDAC OK  ·  PRÓX: PUNTA CANA · SAMANÁ · SANTIAGO', 64, 60);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#bae6fd';
+      ctx.font = 'bold 18px "Segoe UI", monospace';
+      ctx.fillText(`${state.phaseLabel}`, TABLET_W - 28, 30);
+      ctx.fillStyle = '#34d399';
+      ctx.font = 'bold 15px "Segoe UI", sans-serif';
+      ctx.fillText('TARIFA VIP $100 · -42 MIN', TABLET_W - 28, 59);
+
+      // Panel izquierdo: Mapa costero en vivo
+      roundRect(ctx, 28, 102, 540, 408, 18);
+      ctx.fillStyle = '#062038';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.save();
+      roundRect(ctx, 28, 102, 540, 408, 18);
+      ctx.clip();
+
+      ctx.beginPath();
+      ctx.moveTo(28, 102);
+      for (let z = 360; z >= -2340; z -= 80) {
+        const [px, py] = worldToMap(coastX(z), z);
+        ctx.lineTo(px, py);
+      }
+      ctx.lineTo(28, 510);
+      ctx.closePath();
+      ctx.fillStyle = '#133245';
+      ctx.fill();
+
+      const [ozX, ozY] = worldToMap(coastX(OZAMA_Z), OZAMA_Z);
+      ctx.fillStyle = '#0b4b6d';
+      ctx.fillRect(28, ozY - 12, ozX - 28 + 10, 24);
+
+      ctx.strokeStyle = 'rgba(20, 214, 200, 0.55)';
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      for (let z = 360; z >= -2340; z -= 70) {
+        const [px, py] = worldToMap(coastX(z) + 18, z);
+        if (z === 360) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.72)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let z = 360; z >= -2340; z -= 70) {
+        const [px, py] = worldToMap(coastX(z) - 45, z);
+        if (z === 360) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([8, 8]);
+      ctx.beginPath();
+      mapSamplePoints.forEach((pt, idx) => {
+        const [px, py] = worldToMap(pt.x, pt.z);
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.closePath();
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Marcador Faro a Colón sin solapamiento
+      const [fx, fy] = worldToMap(FARO_POS.x, FARO_POS.z);
+      ctx.strokeStyle = '#f5c451';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(fx - 12, fy);
+      ctx.lineTo(fx + 12, fy);
+      ctx.moveTo(fx, fy - 12);
+      ctx.lineTo(fx, fy + 12);
+      ctx.stroke();
+      ctx.fillStyle = '#fef3c7';
+      ctx.font = 'bold 15px "Segoe UI", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('FARO A COLÓN', Math.max(44, fx - 54), fy + 28);
+
+      ctx.fillStyle = 'rgba(186, 230, 253, 0.78)';
+      ctx.font = '600 15px "Segoe UI", sans-serif';
+      ctx.fillText('SANTO DOMINGO', 46, 166);
+      ctx.fillText('RÍO OZAMA', 46, ozY - 22);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = 'rgba(103, 232, 249, 0.72)';
+      ctx.fillText('MAR CARIBE', 546, 305);
+
+      ctx.textAlign = 'center';
+      for (const vp of VERTIPORTS) {
+        const [vx, vy] = worldToMap(vp.x, vp.z);
+        ctx.fillStyle = '#0c4a6e';
+        ctx.beginPath();
+        ctx.arc(vx, vy, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#f5c451';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 16px "Segoe UI", sans-serif';
+        ctx.fillText('H', vx, vy + 1);
+      }
+
+      const [dx, dy] = worldToMap(state.pos.x, state.pos.z);
+      ctx.save();
+      ctx.translate(dx, dy);
+      ctx.rotate(-state.yaw);
+      ctx.fillStyle = 'rgba(34, 211, 238, 0.28)';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-18, -36);
+      ctx.lineTo(18, -36);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#22d3ee';
+      ctx.beginPath();
+      ctx.moveTo(0, -13);
+      ctx.lineTo(10, 10);
+      ctx.lineTo(0, 5);
+      ctx.lineTo(-10, 10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      ctx.restore();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#bae6fd';
+      ctx.font = 'bold 15px "Segoe UI", sans-serif';
+      ctx.fillText('CORREDOR CERO TAPÓN', 46, 126);
+
+      // Panel derecho: Telemetría viva + Horizonte PID
+      roundRect(ctx, 588, 102, 408, 408, 18);
+      ctx.fillStyle = 'rgba(8, 26, 46, 0.92)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      const drawMetric = (x, y, w, label, value, unit, accent = '#e0f7ff') => {
+        roundRect(ctx, x, y, w, 92, 12);
+        ctx.fillStyle = 'rgba(15, 42, 68, 0.72)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#7dd3fc';
+        ctx.font = '600 14px "Segoe UI", sans-serif';
+        ctx.fillText(label, x + 15, y + 22);
+        ctx.fillStyle = accent;
+        ctx.font = 'bold 40px "Segoe UI", monospace';
+        ctx.fillText(value, x + 15, y + 63);
+        const vw = ctx.measureText(value).width;
+        ctx.fillStyle = 'rgba(186, 230, 253, 0.8)';
+        ctx.font = '600 16px "Segoe UI", sans-serif';
+        ctx.fillText(unit, x + 21 + vw, y + 68);
+      };
+
+      drawMetric(608, 120, 178, 'ALTITUD', state.altitude.toFixed(1), 'm');
+      drawMetric(798, 120, 178, 'VELOCIDAD', Math.round(state.speedKmh).toString(), 'km/h');
+      drawMetric(608, 224, 178, 'BATERÍA', Math.round(state.battery).toString(), '%', state.battery > 30 ? '#34d399' : '#f87171');
+      const mins = Math.floor(state.remainingSec / 60);
+      const secs = Math.floor(state.remainingSec % 60).toString().padStart(2, '0');
+      drawMetric(798, 224, 178, 'RESTANTE', `${mins}:${secs}`, 'min');
+
+      // Horizonte artificial compacto + indicador de estabilidad electrónica PID
+      roundRect(ctx, 608, 328, 368, 42, 10);
+      ctx.fillStyle = 'rgba(14, 38, 60, 0.85)';
+      ctx.fill();
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#fde68a';
+      ctx.font = 'bold 14px "Segoe UI", sans-serif';
+      ctx.fillText(`ESTABILIDAD PID 99.8% · V/S ${state.vSpeed >= 0 ? '+' : ''}${state.vSpeed.toFixed(1)} m/s`, 622, 349);
+      // Mini línea de alabeo
+      ctx.save();
+      ctx.translate(938, 349);
+      ctx.rotate(state.roll * 2.5);
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-22, 0);
+      ctx.lineTo(22, 0);
+      ctx.stroke();
+      ctx.restore();
+
+      // Barras de empuje de los 8 pares coaxiales (16 rotores)
+      const barBaseY = 446;
+      const barMaxH = 60;
+      for (let i = 0; i < 8; i++) {
+        const bx = 616 + i * 45;
+        const tVal = clamp(state.rotorThrust[i], 0.05, 1.0);
+        const bh = tVal * barMaxH;
+        ctx.fillStyle = 'rgba(30, 58, 86, 0.82)';
+        ctx.fillRect(bx, barBaseY - barMaxH, 32, barMaxH);
+        const grad = ctx.createLinearGradient(0, barBaseY, 0, barBaseY - bh);
+        grad.addColorStop(0, '#0284c7');
+        grad.addColorStop(1, '#22d3ee');
+        ctx.fillStyle = grad;
+        ctx.fillRect(bx, barBaseY - bh, 32, bh);
+        ctx.fillStyle = '#bae6fd';
+        ctx.font = 'bold 13px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`R${i + 1}`, bx + 16, barBaseY + 17);
+      }
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#e0f2fe';
+      ctx.font = 'bold 16px "Segoe UI", sans-serif';
+      ctx.fillText(`DESTINO: ${state.targetVertiportName} · ${Math.round(state.distToVertiport)} m`, 792, 488);
+
+      // Barra inferior: 4 botones interactivos
+      for (const btn of TABLET_BUTTONS) {
+        const active = state.phase === btn.id;
+        const hovered = hoveredButtonId === btn.id;
+        roundRect(ctx, btn.x, btn.y, btn.w, btn.h, 14);
+        if (active) {
+          ctx.fillStyle = clickFlashTimer > 0 ? '#06b6d4' : '#0284c7';
+          ctx.strokeStyle = '#fde68a';
+          ctx.lineWidth = 3.5;
+        } else if (hovered) {
+          ctx.fillStyle = '#154468';
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.8;
+        } else {
+          ctx.fillStyle = 'rgba(12, 34, 56, 0.92)';
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.38)';
+          ctx.lineWidth = 2;
+        }
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = active ? '#ffffff' : hovered ? '#e0f7ff' : '#bae6fd';
+        ctx.font = 'bold 21px "Segoe UI", sans-serif';
+        ctx.fillText(btn.label, btn.x + btn.w / 2, btn.y + 31);
+        ctx.font = '600 17px "Segoe UI", sans-serif';
+        ctx.fillStyle = active ? '#fef3c7' : '#7dd3fc';
+        ctx.fillText(btn.sub, btn.x + btn.w / 2, btn.y + 58);
+      }
+
+      tabletTex.needsUpdate = true;
+    }
+
+    // =========================================================================
+    // 9. CONTROLADOR PID MULTI-ROTOR Y FÍSICA DE VUELO
+    // =========================================================================
+    class PIDController {
+      constructor(kp, ki, kd, integralLimit = 5.0) {
+        this.kp = kp;
+        this.ki = ki;
+        this.kd = kd;
+        this.integralLimit = integralLimit;
+        this.integral = 0;
+        this.prevError = 0;
+      }
+      update(error, dt) {
+        if (dt <= 0) return 0;
+        this.integral = clamp(this.integral + error * dt, -this.integralLimit, this.integralLimit);
+        const derivative = (error - this.prevError) / dt;
+        this.prevError = error;
+        return this.kp * error + this.ki * this.integral + this.kd * derivative;
+      }
+      reset() {
+        this.integral = 0;
+        this.prevError = 0;
+      }
+    }
+
+    const pidAlt = new PIDController(0.55, 0.08, 0.72, 2.5);
+    const pidPitch = new PIDController(4.2, 0.35, 1.85, 0.6);
+    const pidRoll = new PIDController(4.6, 0.35, 1.95, 0.6);
+    const pidYaw = new PIDController(3.2, 0.1, 1.2, 0.4);
+
+    const PHASE_LABELS = {
+      TAKEOFF: 'DESPEGUE VERTICAL',
+      CRUISE: 'CRUCERO COSTERO',
+      HOVER: 'HOVER ESTACIONARIO',
+      LAND: 'ATERRIZAJE VERTIPUERTO'
+    };
+
+    const startPoint = flightRoute.getPointAt(0.015);
+    const startTangent = flightRoute.getTangentAt(0.015);
+
+    const sim = {
+      phase: 'CRUISE',
+      phaseLabel: PHASE_LABELS.CRUISE,
+      routeT: 0.015,
+      pos: new THREE.Vector3(startPoint.x, 68, startPoint.z),
+      targetAlt: 68,
+      velY: 0,
+      vSpeed: 0,
+      speedMs: 27.6,
+      speedKmh: 99.4,
+      yaw: Math.atan2(-startTangent.x, -startTangent.z),
+      pitch: -0.025,
+      roll: 0,
+      pitchRate: 0,
+      rollRate: 0,
+      altitude: 68,
+      battery: 88.4,
+      remainingSec: 23 * 60 + 40,
+      rotorThrust: new Float32Array(8).fill(0.58),
+      targetVertiport: VERTIPORTS[1],
+      targetVertiportName: VERTIPORTS[1].shortName,
+      distToVertiport: 1900,
+      takeoffCeiling: 74,
+      landed: false,
+      time: 0
+    };
+
+    function setFlightPhase(nextPhase) {
+      if (!PHASE_LABELS[nextPhase]) return;
+      sim.phase = nextPhase;
+      sim.phaseLabel = PHASE_LABELS[nextPhase];
+      clickFlashTimer = 0.28;
+      pidAlt.reset();
+
+      if (nextPhase === 'TAKEOFF') {
+        sim.landed = false;
+        sim.takeoffCeiling = sim.altitude < 20 ? 72 : Math.min(108, sim.altitude + 30);
+        sim.targetAlt = sim.takeoffCeiling;
+      } else if (nextPhase === 'CRUISE') {
+        sim.landed = false;
+        sim.targetAlt = 68;
+      } else if (nextPhase === 'HOVER') {
+        sim.landed = false;
+        sim.targetAlt = Math.max(sim.altitude, 14);
+      } else if (nextPhase === 'LAND') {
+        sim.landed = false;
+        const dCaleta = Math.hypot(sim.pos.x - VERTIPORTS[1].x, sim.pos.z - VERTIPORTS[1].z);
+        const dMalecon = Math.hypot(sim.pos.x - VERTIPORTS[0].x, sim.pos.z - VERTIPORTS[0].z);
+        if (sim.pos.z > -1880 && sim.pos.x < coastX(sim.pos.z) + 180) {
+          sim.targetVertiport = VERTIPORTS[1];
+        } else {
+          sim.targetVertiport = dMalecon < dCaleta ? VERTIPORTS[0] : VERTIPORTS[1];
+        }
+        sim.targetVertiportName = sim.targetVertiport.shortName;
+      }
+
+      if (audioEngine.enabled) audioEngine.playChime();
+      pilotState.tabletLookTimer = 2.2;
+    }
+
+    const ARM_ANGLES = [24, -24, 68, -68, 112, -112, 156, -156].map((d) => THREE.MathUtils.degToRad(d));
+
+    function updateFlightPhysics(dt) {
+      sim.time += dt;
+      if (clickFlashTimer > 0) clickFlashTimer = Math.max(0, clickFlashTimer - dt);
+
+      const gustRoll = Math.sin(sim.time * 0.9) * 0.011 + Math.sin(sim.time * 2.3 + 1.1) * 0.005;
+      const gustPitch = Math.cos(sim.time * 0.72 + 0.4) * 0.009 + Math.sin(sim.time * 1.9) * 0.004;
+      const gustVert = Math.sin(sim.time * 1.15) * 0.18 + Math.cos(sim.time * 2.7) * 0.08;
+
+      let targetSpeedMs = 0;
+      let desiredYaw = sim.yaw;
+
+      sim.distToVertiport = Math.hypot(sim.pos.x - sim.targetVertiport.x, sim.pos.z - sim.targetVertiport.z);
+
+      if (sim.phase === 'CRUISE') {
+        targetSpeedMs = 27.78;
+        sim.targetAlt = 68;
+        sim.targetVertiport = VERTIPORTS[sim.pos.z > -1900 ? 1 : 0];
+        sim.targetVertiportName = sim.targetVertiport.shortName;
+
+        const ds = (sim.speedMs * dt) / routeLength;
+        sim.routeT = (sim.routeT + ds) % 1.0;
+        const targetPt = flightRoute.getPointAt(sim.routeT);
+        const lookAhead = flightRoute.getPointAt((sim.routeT + 0.012) % 1.0);
+
+        sim.pos.x += (targetPt.x - sim.pos.x) * Math.min(1, dt * 1.4);
+        sim.pos.z += (targetPt.z - sim.pos.z) * Math.min(1, dt * 1.4);
+        desiredYaw = Math.atan2(-(lookAhead.x - sim.pos.x), -(lookAhead.z - sim.pos.z));
+      } else if (sim.phase === 'TAKEOFF') {
+        targetSpeedMs = 0;
+        if (Math.abs(sim.targetAlt - sim.altitude) < 0.8) sim.velY = damp(sim.velY, 0, 3.0, dt);
+      } else if (sim.phase === 'HOVER') {
+        targetSpeedMs = 0;
+      } else if (sim.phase === 'LAND') {
+        const vp = sim.targetVertiport;
+        const dx = vp.x - sim.pos.x;
+        const dz = vp.z - sim.pos.z;
+        const horizDist = Math.hypot(dx, dz);
+        if (horizDist > 4.0) {
+          targetSpeedMs = clamp(horizDist * 0.28, 3.5, 25.0);
+          desiredYaw = Math.atan2(-dx, -dz);
+          const step = Math.min(horizDist, sim.speedMs * dt);
+          sim.pos.x += (dx / horizDist) * step;
+          sim.pos.z += (dz / horizDist) * step;
+          sim.targetAlt = horizDist > 120 ? 52 : Math.max(vp.deckY + 14, horizDist * 0.42);
+        } else {
+          targetSpeedMs = 0;
+          sim.pos.x = damp(sim.pos.x, vp.x, 1.8, dt);
+          sim.pos.z = damp(sim.pos.z, vp.z, 1.8, dt);
+          sim.targetAlt = vp.deckY + 0.82;
+          if (Math.abs(sim.altitude - sim.targetAlt) < 0.22) {
+            sim.landed = true;
+            sim.altitude = sim.targetAlt;
+            sim.velY = 0;
+          }
+        }
+      }
+
+      sim.speedMs = damp(sim.speedMs, targetSpeedMs, sim.phase === 'CRUISE' ? 0.9 : 1.4, dt);
+      sim.speedKmh = sim.speedMs * 3.6;
+
+      const yawError = normalizeAngle(desiredYaw - sim.yaw);
+      const yawTorque = pidYaw.update(yawError, dt);
+      const yawRateCmd = clamp(yawTorque * 0.42, -0.45, 0.45);
+      sim.yaw = normalizeAngle(sim.yaw + yawRateCmd * dt);
+
+      if (!sim.landed) {
+        const altErr = sim.targetAlt - sim.altitude;
+        const altAccel = clamp(pidAlt.update(altErr, dt) + gustVert * 0.14, -4.6, 5.6);
+        sim.velY = clamp(damp(sim.velY, altAccel, 2.6, dt), -5.0, 5.5);
+        sim.altitude = Math.max(6.8, sim.altitude + sim.velY * dt);
+      } else {
+        sim.velY = 0;
+      }
+      sim.vSpeed = sim.velY;
+      sim.pos.y = sim.altitude;
+
+      const targetPitch = sim.landed ? 0 : -(sim.speedMs / 32) * 0.042 + (sim.phase === 'TAKEOFF' ? 0.008 : 0);
+      const targetRoll = sim.landed ? 0 : clamp(-yawRateCmd * (sim.speedMs / 28) * 0.19, -0.098, 0.098);
+
+      const pitchTorque = pidPitch.update((targetPitch - sim.pitch) + gustPitch * (sim.landed ? 0 : 0.28), dt);
+      const rollTorque = pidRoll.update((targetRoll - sim.roll) + gustRoll * (sim.landed ? 0 : 0.28), dt);
+
+      sim.pitchRate = damp(sim.pitchRate, pitchTorque, 9.0, dt);
+      sim.rollRate = damp(sim.rollRate, rollTorque, 9.0, dt);
+      sim.pitch = clamp(sim.pitch + sim.pitchRate * dt, -0.14, 0.14);
+      sim.roll = clamp(sim.roll + sim.rollRate * dt, -0.14, 0.14);
+
+      const baseHoverThrust = sim.landed
+        ? 0.08
+        : clamp(0.54 + (sim.speedMs / 30) * 0.16 + sim.velY * 0.045, 0.24, 0.94);
+
+      let meanThrust = 0;
+      for (let i = 0; i < 8; i++) {
+        const a = ARM_ANGLES[i];
+        const diffPitch = -Math.cos(a) * clamp(pitchTorque, -1.5, 1.5) * 0.09;
+        const diffRoll = -Math.sin(a) * clamp(rollTorque, -1.5, 1.5) * 0.09;
+        const diffYaw = (i % 2 === 0 ? 1 : -1) * yawTorque * 0.02;
+        const val = clamp(baseHoverThrust + diffPitch + diffRoll + diffYaw, sim.landed ? 0.06 : 0.18, 1.0);
+        sim.rotorThrust[i] = damp(sim.rotorThrust[i], val, 10.0, dt);
+        meanThrust += sim.rotorThrust[i];
+      }
+      meanThrust /= 8;
+
+      const drainRate = sim.landed ? 0.002 : 0.015 + meanThrust * 0.022;
+      sim.battery = Math.max(8, sim.battery - drainRate * dt);
+      sim.remainingSec = Math.max(60, (sim.battery / 88.4) * (23 * 60 + 40));
+
+      droneGroup.position.copy(sim.pos);
+      droneGroup.rotation.set(sim.pitch, sim.yaw, sim.roll, 'YXZ');
+
+      for (let i = 0; i < rotorGroups.length; i++) {
+        const rg = rotorGroups[i];
+        const thrust = sim.rotorThrust[rg.userData.armIdx];
+        rg.rotation.y += (18 + thrust * 76) * rg.userData.spinDir * dt;
+        rg.userData.bladeMat.opacity = lerp(0.75, 0.16, clamp(thrust, 0, 1));
+      }
+      for (let i = 0; i < rotorBlurShaders.length; i++) {
+        const rb = rotorBlurShaders[i];
+        const thrust = sim.rotorThrust[rb.armIdx];
+        rb.mat.uniforms.uThrust.value = thrust;
+        rb.mat.uniforms.uAngle.value += (16 + thrust * 52) * dt;
+      }
+
+      // Sol siguiendo al dron con dirección interpolada según el ambiente activo
+      sunLight.position.set(
+        sim.pos.x + currentSunDir.x * 110,
+        sim.pos.y + currentSunDir.y * 110,
+        sim.pos.z + currentSunDir.z * 110
+      );
+      sunLight.target.position.copy(sim.pos);
+      sunLight.target.updateMatrixWorld();
+      skyDome.position.copy(sim.pos);
+
+      return meanThrust;
+    }
+
+    // =========================================================================
+    // 10. TRANSICIÓN SUAVE DE ATMÓSFERA (SOL CARIBE · ATARDECER VIP · NOCHE FARO)
+    // =========================================================================
+    const moodButtons = Array.from(document.querySelectorAll('.mood-btn'));
+    function setAtmosphere(key) {
+      if (!ATMOSPHERES[key]) return;
+      activeMoodKey = key;
+      moodButtons.forEach((b) => b.classList.toggle('active', b.dataset.mood === key));
+      scene.environment = envMaps[key];
+      if (audioEngine.enabled) audioEngine.playChime();
+    }
+    moodButtons.forEach((btn) => btn.addEventListener('click', () => setAtmosphere(btn.dataset.mood)));
+
+    function updateAtmosphere(dt, tSec) {
+      const target = ATMOSPHERES[activeMoodKey];
+      const k = 3.2;
+
+      currentSunDir.lerp(target.sunDir, 1 - Math.exp(-k * dt)).normalize();
+      sunLight.color.lerp(target.sunColor, 1 - Math.exp(-k * dt));
+      sunLight.intensity = damp(sunLight.intensity, target.sunIntensity, k, dt);
+      hemiLight.color.lerp(target.hemiSky, 1 - Math.exp(-k * dt));
+      hemiLight.groundColor.lerp(target.hemiGround, 1 - Math.exp(-k * dt));
+      hemiLight.intensity = damp(hemiLight.intensity, target.hemiIntensity, k, dt);
+
+      scene.fog.color.lerp(target.fogColor, 1 - Math.exp(-k * dt));
+      scene.fog.density = damp(scene.fog.density, target.fogDensity, k, dt);
+      scene.background.copy(scene.fog.color);
+
+      skyUniforms.uSunDir.value.copy(currentSunDir);
+      skyUniforms.uHorizonColor.value.lerp(target.skyHorizon, 1 - Math.exp(-k * dt));
+      skyUniforms.uMidColor.value.lerp(target.skyMid, 1 - Math.exp(-k * dt));
+      skyUniforms.uZenithColor.value.lerp(target.skyZenith, 1 - Math.exp(-k * dt));
+      skyUniforms.uSunDiscBoost.value = damp(skyUniforms.uSunDiscBoost.value, target.sunDiscBoost, k, dt);
+      skyUniforms.uStarAlpha.value = damp(skyUniforms.uStarAlpha.value, target.starAlpha, k, dt);
+
+      oceanUniforms.uSunDir.value.copy(currentSunDir);
+      oceanUniforms.uSunColor.value.lerp(target.sunColor, 1 - Math.exp(-k * dt));
+      oceanUniforms.uFogColor.value.copy(scene.fog.color);
+      oceanUniforms.uFogDensity.value = scene.fog.density;
+      oceanUniforms.uShallowColor.value.lerp(target.waterShallow, 1 - Math.exp(-k * dt));
+      oceanUniforms.uMidColor.value.lerp(target.waterMid, 1 - Math.exp(-k * dt));
+      oceanUniforms.uDeepColor.value.lerp(target.waterDeep, 1 - Math.exp(-k * dt));
+      oceanUniforms.uSkyColor.value.lerp(target.waterSky, 1 - Math.exp(-k * dt));
+      oceanUniforms.uSpecBoost.value = activeMoodKey === 'sunset' ? 1.45 : activeMoodKey === 'night' ? 0.55 : 1.0;
+
+      renderer.toneMappingExposure = damp(renderer.toneMappingExposure, target.exposure, k, dt);
+      bloomPass.strength = damp(bloomPass.strength, target.bloomStrength, k, dt);
+
+      for (const bm of buildingMats) {
+        bm.emissiveIntensity = damp(bm.emissiveIntensity, target.buildingEmissive, k, dt);
+      }
+      streetLampGlowMat.emissiveIntensity = damp(streetLampGlowMat.emissiveIntensity, target.lampEmissive, k, dt);
+      headlightMat.emissiveIntensity = damp(headlightMat.emissiveIntensity, target.trafficLightIntensity, k, dt);
+      taillightMat.emissiveIntensity = damp(taillightMat.emissiveIntensity, target.trafficLightIntensity * 1.15, k, dt);
+      faroBeamMat.opacity = damp(faroBeamMat.opacity, target.faroBeamOpacity, k, dt);
+
+      cabinLedLight.intensity = damp(cabinLedLight.intensity, target.cabinLedLight, k, dt);
+      cabinRoofLight.intensity = damp(cabinRoofLight.intensity, target.cabinRoofLight, k, dt);
+      const targetPilotLight = activeMoodKey === 'night' ? 0.62 : activeMoodKey === 'sunset' ? 0.45 : 0.35;
+      pilotCourtesyLight.intensity = damp(pilotCourtesyLight.intensity, targetPilotLight, k, dt);
+      ledBlueMat.emissiveIntensity = damp(ledBlueMat.emissiveIntensity, target.ledStripIntensity, k, dt);
+
+      for (const pm of padSurfaceMats) {
+        pm.emissiveIntensity = damp(pm.emissiveIntensity, target.padEmissive, k, dt);
+      }
+      const strobe = Math.sin(tSec * 6.0) > 0.88 ? 2.4 : 0.7;
+      for (const n of navStrobeMats) {
+        n.mat.color.copy(n.base).multiplyScalar(activeMoodKey === 'day' ? 0.85 : strobe);
+      }
+      for (const c of cloudSprites) {
+        c.mat.color.lerp(target.cloudTint, 1 - Math.exp(-k * dt));
+        c.mat.opacity = damp(c.mat.opacity, c.baseOpacity * target.cloudOpacityScale, k, dt);
+      }
+    }
+
+    // =========================================================================
+    // 11. AUDIO ELÉCTRICO (WEB AUDIO API) + BIENVENIDA CONCIERGE VIP
+    // =========================================================================
+    class ElectricPropulsionAudio {
+      constructor() {
+        this.ctx = null;
+        this.enabled = false;
+        this.greeted = false;
+        this.masterGain = null;
+        this.oscillators = [];
+        this.filter = null;
+        this.windGain = null;
+        this.windFilter = null;
+      }
+
+      init() {
+        if (this.ctx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        this.ctx = new AudioCtx();
+
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = 0.0;
+        this.masterGain.connect(this.ctx.destination);
+
+        this.filter = this.ctx.createBiquadFilter();
+        this.filter.type = 'lowpass';
+        this.filter.frequency.value = 1400;
+        this.filter.Q.value = 1.6;
+        this.filter.connect(this.masterGain);
+
+        const harmonicSpecs = [
+          { ratio: 1.0, type: 'sine', gain: 0.22 },
+          { ratio: 1.015, type: 'sine', gain: 0.14 },
+          { ratio: 2.0, type: 'triangle', gain: 0.11 },
+          { ratio: 3.01, type: 'sine', gain: 0.06 },
+          { ratio: 4.02, type: 'sine', gain: 0.035 },
+          { ratio: 11.5, type: 'sine', gain: 0.014 }
+        ];
+        for (const h of harmonicSpecs) {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = h.type;
+          osc.frequency.value = 160 * h.ratio;
+          g.gain.value = h.gain;
+          osc.connect(g);
+          g.connect(this.filter);
+          osc.start();
+          this.oscillators.push({ osc, ratio: h.ratio });
+        }
+
+        const bufSize = this.ctx.sampleRate * 2;
+        const noiseBuf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+        const data = noiseBuf.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < bufSize; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.997 * b0 + white * 0.029;
+          b1 = 0.985 * b1 + white * 0.032;
+          b2 = 0.950 * b2 + white * 0.048;
+          data[i] = (b0 + b1 + b2) * 0.25;
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = noiseBuf;
+        noise.loop = true;
+        this.windFilter = this.ctx.createBiquadFilter();
+        this.windFilter.type = 'bandpass';
+        this.windFilter.frequency.value = 420;
+        this.windFilter.Q.value = 0.7;
+        this.windGain = this.ctx.createGain();
+        this.windGain.gain.value = 0.02;
+        noise.connect(this.windFilter);
+        this.windFilter.connect(this.windGain);
+        this.windGain.connect(this.masterGain);
+        noise.start();
+      }
+
+      async toggle() {
+        this.init();
+        if (!this.ctx) return false;
+        if (this.ctx.state === 'suspended') await this.ctx.resume();
+        this.enabled = !this.enabled;
+        const now = this.ctx.currentTime;
+        this.masterGain.gain.cancelScheduledValues(now);
+        this.masterGain.gain.setTargetAtTime(this.enabled ? 0.16 : 0.0, now, 0.18);
+        if (this.enabled) {
+          this.playWelcomeChord();
+          if (!this.greeted) {
+            this.greeted = true;
+            this.speakWelcome();
+          }
+        }
+        return this.enabled;
+      }
+
+      update(meanThrust, speedKmh) {
+        if (!this.ctx || !this.enabled) return;
+        const now = this.ctx.currentTime;
+        const baseFreq = 115 + meanThrust * 135;
+        for (const item of this.oscillators) {
+          item.osc.frequency.setTargetAtTime(baseFreq * item.ratio, now, 0.08);
+        }
+        this.filter.frequency.setTargetAtTime(680 + meanThrust * 1900, now, 0.1);
+        this.windFilter.frequency.setTargetAtTime(280 + speedKmh * 5.2, now, 0.1);
+        this.windGain.gain.setTargetAtTime(0.015 + (speedKmh / 100) * 0.12, now, 0.1);
+      }
+
+      playChime() {
+        if (!this.ctx || !this.enabled) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(660, now);
+        osc.frequency.exponentialRampToValueAtTime(990, now + 0.09);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.14, now + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.24);
+      }
+
+      playWelcomeChord() {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          g.gain.setValueAtTime(0.001, now + i * 0.07);
+          g.gain.linearRampToValueAtTime(0.06, now + i * 0.07 + 0.06);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.9);
+          osc.connect(g);
+          g.connect(this.ctx.destination);
+          osc.start(now + i * 0.07);
+          osc.stop(now + i * 0.07 + 0.95);
+        });
+      }
+
+      speakWelcome() {
+        try {
+          if (!('speechSynthesis' in window)) return;
+          const u = new SpeechSynthesisUtterance(
+            'Bienvenido a Fluir R D. Vuelo autónomo VIP autorizado sobre el Malecón de Santo Domingo. Cero tapones.'
+          );
+          u.lang = 'es-DO';
+          u.rate = 1.02;
+          u.pitch = 1.0;
+          u.volume = 0.85;
+          window.speechSynthesis.speak(u);
+        } catch {
+          // Navegador sin voces disponibles: ignorar silenciosamente
+        }
+      }
+    }
+
+    const audioEngine = new ElectricPropulsionAudio();
+    const btnAudio = document.getElementById('btn-audio');
+    const audioLabel = document.getElementById('audio-label');
+    const iconAudioOff = document.getElementById('icon-audio-off');
+    const iconAudioOn = document.getElementById('icon-audio-on');
+
+    btnAudio.addEventListener('click', async () => {
+      const on = await audioEngine.toggle();
+      btnAudio.classList.toggle('active', on);
+      audioLabel.textContent = on ? 'Sonido Activo' : 'Activar Sonido';
+      iconAudioOff.style.display = on ? 'none' : 'block';
+      iconAudioOn.style.display = on ? 'block' : 'none';
+    });
+
+    // =========================================================================
+    // 12. CONTROL DE MIRADA LIBRE, TECLADO Y RAYCASTER
+    // =========================================================================
+    const look = {
+      yaw: 0.12,
+      pitch: -0.05,
+      targetYaw: 0.12,
+      targetPitch: -0.05,
+      gyroEnabled: false,
+      gyroBaseAlpha: null,
+      gyroBaseBeta: null
+    };
+
+    const keysDown = new Set();
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      keysDown.add(k);
+      if (k === 'r') {
+        look.targetYaw = 0.12;
+        look.targetPitch = -0.05;
+      } else if (k === 'l') {
+        const nextIdx = (moodOrder.indexOf(activeMoodKey) + 1) % moodOrder.length;
+        setAtmosphere(moodOrder[nextIdx]);
+      }
+    });
+    window.addEventListener('keyup', (e) => keysDown.delete(e.key.toLowerCase()));
+
+    // Giroscopio solo en dispositivos móviles / táctiles
+    const btnGyro = document.getElementById('btn-gyro');
+    const gyroLabel = document.getElementById('gyro-label');
+    const hasTouchGyro = typeof window.DeviceOrientationEvent !== 'undefined' &&
+      ('ontouchstart' in window || navigator.maxTouchPoints > 0);
+    if (hasTouchGyro) btnGyro.style.display = 'inline-flex';
+    btnGyro.addEventListener('click', async () => {
+      if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+        try {
+          if ((await DeviceOrientationEvent.requestPermission()) !== 'granted') return;
+        } catch {
+          return;
+        }
+      }
+      look.gyroEnabled = !look.gyroEnabled;
+      look.gyroBaseAlpha = null;
+      look.gyroBaseBeta = null;
+      btnGyro.classList.toggle('active', look.gyroEnabled);
+      gyroLabel.textContent = look.gyroEnabled ? 'Giroscopio ON' : 'Giroscopio';
+    });
+    window.addEventListener('deviceorientation', (e) => {
+      if (!look.gyroEnabled || e.alpha == null || e.beta == null) return;
+      if (look.gyroBaseAlpha === null) {
+        look.gyroBaseAlpha = e.alpha;
+        look.gyroBaseBeta = e.beta;
+      }
+      const dAlpha = normalizeAngle(THREE.MathUtils.degToRad(e.alpha - look.gyroBaseAlpha));
+      const dBeta = THREE.MathUtils.degToRad(e.beta - look.gyroBaseBeta);
+      look.targetYaw = clamp(0.12 + dAlpha * 0.9, -2.1, 2.1);
+      look.targetPitch = clamp(-0.05 + dBeta * 0.8, -0.92, 0.82);
+    });
+
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+    let isDragging = false;
+    let dragDist = 0;
+    let lastPX = 0;
+    let lastPY = 0;
+
+    function getTabletHitButton(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNdc, camera);
+      const hits = raycaster.intersectObject(tabletScreenMesh, false);
+      if (!hits.length || !hits[0].uv) return null;
+      const cx = hits[0].uv.x * TABLET_W;
+      const cy = (1 - hits[0].uv.y) * TABLET_H;
+      for (const btn of TABLET_BUTTONS) {
+        if (cx >= btn.x && cx <= btn.x + btn.w && cy >= btn.y && cy <= btn.y + btn.h) return btn.id;
+      }
+      return null;
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      isDragging = true;
+      dragDist = 0;
+      lastPX = e.clientX;
+      lastPY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (isDragging) {
+        const dx = e.clientX - lastPX;
+        const dy = e.clientY - lastPY;
+        lastPX = e.clientX;
+        lastPY = e.clientY;
+        dragDist += Math.hypot(dx, dy);
+        look.targetYaw = clamp(look.targetYaw - dx * 0.0042, -2.15, 2.15);
+        look.targetPitch = clamp(look.targetPitch - dy * 0.0036, -0.95, 0.85);
+      } else {
+        const btnId = getTabletHitButton(e.clientX, e.clientY);
+        hoveredButtonId = btnId;
+        canvas.style.cursor = btnId ? 'pointer' : 'grab';
+      }
+    });
+    function endPointer(e) {
+      if (!isDragging) return;
+      isDragging = false;
+      if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+      if (dragDist < 7) {
+        const btnId = getTabletHitButton(e.clientX, e.clientY);
+        if (btnId) setFlightPhase(btnId);
+      }
+    }
+    canvas.addEventListener('pointerup', endPointer);
+    canvas.addEventListener('pointercancel', endPointer);
+
+    function updateCameraLook(dt) {
+      const rate = 1.45 * dt;
+      if (keysDown.has('a') || keysDown.has('arrowleft')) look.targetYaw += rate;
+      if (keysDown.has('d') || keysDown.has('arrowright')) look.targetYaw -= rate;
+      if (keysDown.has('w') || keysDown.has('arrowup')) look.targetPitch += rate * 0.8;
+      if (keysDown.has('s') || keysDown.has('arrowdown')) look.targetPitch -= rate * 0.8;
+      look.targetYaw = clamp(look.targetYaw, -2.15, 2.15);
+      look.targetPitch = clamp(look.targetPitch, -0.95, 0.85);
+      look.yaw = damp(look.yaw, look.targetYaw, 10.0, dt);
+      look.pitch = damp(look.pitch, look.targetPitch, 10.0, dt);
+      headGroup.rotation.set(look.pitch, look.yaw, 0, 'YXZ');
+    }
+
+    window.addEventListener('resize', () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      composer.setSize(w, h);
+      bloomPass.resolution.set(w, h);
+    });
+
+    // =========================================================================
+    // 13. BUCLE PRINCIPAL CON EFFECT COMPOSER + DIAGNOSTICO
+    // =========================================================================
+    window.__simDebug = {
+      getState: () => ({
+        phase: sim.phase,
+        mood: activeMoodKey,
+        altitude: +sim.altitude.toFixed(2),
+        speedKmh: +sim.speedKmh.toFixed(1),
+        battery: +sim.battery.toFixed(2),
+        rotorCount: rotorGroups.length,
+        yachts: yachts.length,
+        pilotLoaded: pilotState.loaded,
+        pilotFallback: pilotState.isFallback
+      }),
+      setPhase: (p) => setFlightPhase(p),
+      setMood: (m) => setAtmosphere(m)
+    };
+
+    let lastTime = performance.now();
+    let hudTimer = 0;
+    drawTabletHUD(sim, 0);
+
+    function animate(nowMs) {
+      requestAnimationFrame(animate);
+      const dt = Math.min((nowMs - lastTime) * 0.001, 0.05);
+      lastTime = nowMs;
+      const tSec = nowMs * 0.001;
+
+      oceanUniforms.uTime.value = tSec;
+      for (const c of cloudSprites) {
+        c.sprite.position.x -= c.speed * dt;
+        if (c.sprite.position.x < -1900) c.sprite.position.x = 2600;
+      }
+      updateTraffic(dt);
+      updateYachts(dt, tSec);
+      updateAtmosphere(dt, tSec);
+
+      const pulse = 0.55 + 0.95 * (0.5 + 0.5 * Math.sin(tSec * 4.2));
+      for (const bm of beaconMaterials) {
+        bm.color.setRGB(0.18 * pulse, 1.1 * pulse, 1.5 * pulse);
+      }
+
+      const meanThrust = updateFlightPhysics(dt);
+      updateCameraLook(dt);
+      updateCoPilot(dt, tSec);
+      audioEngine.update(meanThrust, sim.speedKmh);
+
+      hudTimer += dt;
+      if (hudTimer >= 0.05 || clickFlashTimer > 0) {
+        hudTimer = 0;
+        drawTabletHUD(sim, tSec);
+      }
+
+      composer.render();
+    }
+
+    try {
+      updateFlightPhysics(0.016);
+      updateCameraLook(0.016);
+      updateTraffic(0.016);
+      updateYachts(0.016, 0);
+      composer.render();
+      document.getElementById('loading-banner').classList.add('hidden');
+      requestAnimationFrame(animate);
+    } catch (err) {
+      const box = document.getElementById('error-box');
+      box.style.display = 'block';
+      box.textContent = `Error WebGL / Inicialización: ${err.message}`;
+      console.error(err);
+    }
+  </script>
+</body>
+</html>
